@@ -438,7 +438,7 @@
 
 /* Case screen */
 .m-case {
-  padding: 0 0 96px;
+  padding: 0;
   gap: 0;
 }
 
@@ -563,11 +563,14 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Sticks to the bottom of the screen while the case scrolls under it (absolute here scrolled with the
+   content and covered the text). */
 .m-cta {
-  position: absolute;
-  inset-inline: 0;
+  position: sticky;
   bottom: 0;
-  padding: 12px 18px 26px;
+  z-index: 3;
+  margin-top: 8px;
+  padding: 16px 18px 26px;
   background: linear-gradient(to top, var(--background) 70%, transparent);
 }
 
