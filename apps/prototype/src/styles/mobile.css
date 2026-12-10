@@ -348,9 +348,46 @@
 }
 
 .m-chip.is-active {
-  background: var(--foreground);
-  color: var(--background);
-  border-color: var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+/* Category chips in each category's own colour, as on the website (CategoryBadge, the home page's tiles). */
+.m-chip-tone {
+  background: var(--chip-soft);
+  color: var(--chip-ink);
+  border-color: transparent;
+}
+.m-chip-tone.is-active {
+  background: var(--chip-solid);
+  color: var(--primary-foreground);
+  border-color: var(--chip-solid);
+}
+.m-chip-tone[data-tone='rose'] {
+  --chip-soft: var(--tone-rose-soft);
+  --chip-ink: var(--tone-rose-soft-foreground);
+  --chip-solid: var(--tone-rose-solid);
+}
+.m-chip-tone[data-tone='slate'] {
+  --chip-soft: var(--tone-slate-soft);
+  --chip-ink: var(--tone-slate-soft-foreground);
+  --chip-solid: var(--tone-slate-solid);
+}
+.m-chip-tone[data-tone='sky'] {
+  --chip-soft: var(--tone-sky-soft);
+  --chip-ink: var(--tone-sky-soft-foreground);
+  --chip-solid: var(--tone-sky-solid);
+}
+.m-chip-tone[data-tone='gold'] {
+  --chip-soft: var(--tone-gold-soft);
+  --chip-ink: var(--tone-gold-soft-foreground);
+  --chip-solid: var(--tone-gold-solid);
+}
+.m-chip-tone[data-tone='teal'] {
+  --chip-soft: var(--tone-teal-soft);
+  --chip-ink: var(--tone-teal-soft-foreground);
+  --chip-solid: var(--tone-teal-solid);
 }
 
 .m-list {

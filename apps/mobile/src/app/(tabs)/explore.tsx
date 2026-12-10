@@ -1,5 +1,6 @@
 import { CASE_CATEGORIES, CATEGORY_META, type CaseCategory, type CaseFilters, type CaseSummary } from '@yusr/core';
 import type { IconName } from '@yusr/ui/icons';
+import type { ToneName } from '@yusr/theme';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,12 +59,13 @@ export default function Explore() {
     }
   }
 
-  const chips: Array<{ id: string; label: string; icon?: IconName; selected: boolean; onPress: () => void }> = [
+  const chips: Array<{ id: string; label: string; icon?: IconName; tone?: ToneName; selected: boolean; onPress: () => void }> = [
     { id: 'all', label: t('common.all'), selected: category === null, onPress: () => setCategory(null) },
     ...CASE_CATEGORIES.map((value) => ({
       id: value,
       label: t(`categories.${value}`),
       icon: CATEGORY_META[value].icon,
+      tone: CATEGORY_META[value].tone,
       selected: category === value,
       onPress: () => setCategory(category === value ? null : value),
     })),
@@ -178,18 +180,31 @@ export default function Explore() {
   );
 }
 
-function FilterChip({ label, icon, selected, onPress }: { id: string; label: string; icon?: IconName; selected: boolean; onPress: () => void }) {
+/** A category chip wears its category's colour, as on the website (CategoryBadge); others stay neutral. */
+function FilterChip({
+  label,
+  icon,
+  tone,
+  selected,
+  onPress,
+}: {
+  id: string;
+  label: string;
+  icon?: IconName;
+  tone?: ToneName;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
-  const color = selected ? theme.colors.primaryForeground : theme.colors.foreground;
+  const colors = tone ? theme.tones[tone] : null;
+  const fill = selected ? (colors?.solid ?? theme.colors.primary) : (colors?.soft ?? theme.colors.card);
+  const color = selected ? theme.colors.primaryForeground : (colors?.softForeground ?? theme.colors.foreground);
   return (
     <Pressable
       role="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[
-        styles.chip,
-        { backgroundColor: selected ? theme.colors.primary : theme.colors.card, borderColor: selected ? theme.colors.primary : theme.colors.border },
-      ]}
+      style={[styles.chip, { backgroundColor: fill, borderColor: selected || colors ? fill : theme.colors.border }]}
     >
       {icon && <Icon name={icon} size={15} color={color} />}
       <Text variant="label" weight="semibold" color={color}>

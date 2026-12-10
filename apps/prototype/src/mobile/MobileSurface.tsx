@@ -1,4 +1,13 @@
-import { CASE_CATEGORIES, CURRENCY_META, computeProgress, groupDigits, type CaseCategory, type CaseSummary, type CreateDonationResponse } from '@yusr/core';
+import {
+  CASE_CATEGORIES,
+  CATEGORY_META,
+  CURRENCY_META,
+  computeProgress,
+  groupDigits,
+  type CaseCategory,
+  type CaseSummary,
+  type CreateDonationResponse,
+} from '@yusr/core';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
@@ -206,7 +215,7 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
 
       <div className="m-chips">
         {CASE_CATEGORIES.map((category) => (
-          <span key={category} className="m-chip">
+          <span key={category} className="m-chip m-chip-tone" data-tone={CATEGORY_META[category].tone}>
             <Icon name={categoryIcon(category)} size={15} /> {t(`categories.${category}`)}
           </span>
         ))}
@@ -377,7 +386,13 @@ function ExploreScreen({ onOpen }: { onOpen: (slug: string) => void }) {
           {t('common.all')}
         </button>
         {CASE_CATEGORIES.map((value) => (
-          <button key={value} type="button" className={cx('m-chip', category === value && 'is-active')} onClick={() => setCategory(value)}>
+          <button
+            key={value}
+            type="button"
+            className={cx('m-chip', 'm-chip-tone', category === value && 'is-active')}
+            data-tone={CATEGORY_META[value].tone}
+            onClick={() => setCategory(value)}
+          >
             <Icon name={categoryIcon(value)} size={15} /> {t(`categories.${value}`)}
           </button>
         ))}
