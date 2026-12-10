@@ -43,10 +43,20 @@ export function ReceiptCelebration({ receipt, onClose }: { receipt: ReceiptCardD
     setSaved('saving');
     try {
       const blob = await drawCard({ label: t('mobile.receiptCard.title'), number: receipt.receiptNumber, thanks, title, amount });
+      const filename = `yusr-${receipt.receiptNumber}.png`;
+      // Inside a claude.ai artifact the page may not download by itself: the viewer's own save dialog does it.
+      const host = (window as unknown as { claude?: { use(name: string): Promise<unknown> } }).claude;
+      const downloads = (await host?.use('downloads').catch(() => null)) as
+        { save(file: { filename: string; data: Blob }): Promise<unknown> } | null | undefined;
+      if (downloads) {
+        await downloads.save({ filename, data: blob });
+        setSaved('saved');
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `yusr-${receipt.receiptNumber}.png`;
+      link.download = filename;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 4_000);
       setSaved('saved');
