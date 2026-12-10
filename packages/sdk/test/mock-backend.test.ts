@@ -236,6 +236,12 @@ describe('operations (RBAC + maker-checker)', () => {
     assert.equal(backend.read.ledgerBalance().balanced, true);
   });
 
+  it('keeps simulated donations within what each case still needs, however long the demo runs', () => {
+    const { backend } = make();
+    for (let i = 0; i < 400; i += 1) assert.doesNotThrow(() => backend.simulate.tick());
+    assert.equal(backend.read.ledgerBalance().balanced, true);
+  });
+
   it('lets a super admin do everything', async () => {
     const { backend } = make();
     const overview = await backend.admin(sara).overview();

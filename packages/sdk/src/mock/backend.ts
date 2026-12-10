@@ -2373,26 +2373,40 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
     const method = pickMethod(currency, live);
     const anonymous = live.chance(0.25);
     const at = clock();
-    const response = createDonation(
-      {
-        caseId: target.id,
-        amountMinor: toMinor(quickAmount(currency, live), currency),
-        currency,
-        method: method === 'instapay' || method === 'fawry' ? 'card' : method,
-        coverFees: live.chance(0.5),
-        anonymous,
-        type: target.zakatEligible && live.chance(0.4) ? 'zakat' : 'sadaqah',
-        locale: 'ar',
-      },
-      {
-        donorId: donor.id,
-        displayName: anonymous ? null : donor.name,
-        region: donor.region,
-        channel: live.chance(0.55) ? 'mobile' : 'web',
-        at,
-        userId: 'guest',
-      },
-    );
+    const give = (amountMinor: number) =>
+      createDonation(
+        {
+          caseId: target.id,
+          amountMinor,
+          currency,
+          method: method === 'instapay' || method === 'fawry' ? 'card' : method,
+          coverFees: live.chance(0.5),
+          anonymous,
+          type: target.zakatEligible && live.chance(0.4) ? 'zakat' : 'sadaqah',
+          locale: 'ar',
+        },
+        {
+          donorId: donor.id,
+          displayName: anonymous ? null : donor.name,
+          region: donor.region,
+          channel: live.chance(0.55) ? 'mobile' : 'web',
+          at,
+          userId: 'guest',
+        },
+      );
+    let response: ReturnType<typeof give>;
+    try {
+      response = give(toMinor(quickAmount(currency, live), currency));
+    } catch (error) {
+      // A case near its goal takes only what it still needs; one that needs less than the minimum is skipped.
+      const remaining = DomainError.is(error, 'AMOUNT_ABOVE_REMAINING') ? Number(error.details?.['remainingMinor'] ?? 0) : 0;
+      if (remaining <= 0) return null;
+      try {
+        response = give(remaining);
+      } catch {
+        return null;
+      }
+    }
     const record = mustDonation(response.donationId);
     record.donorName = donor.name.ar;
     record.userId = null;
@@ -2404,6 +2418,8 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
       () => {
         try {
           tick();
+        } catch {
+          // A simulated donor the rules refuse is simply skipped: the demo never surfaces it as an error.
         } finally {
           if (liveTimer !== null) scheduleLive();
         }
