@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarInset } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { Text } from '@/components/Text';
@@ -25,6 +26,7 @@ interface Row {
 export default function Donations() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const { locale, t, f, l } = useI18n();
   const query = useQuery<Row[]>(`donations:${locale}`, async () => {
     const saved = await savedReceipts();
@@ -50,7 +52,7 @@ export default function Donations() {
       <FlatList
         data={query.data ?? []}
         keyExtractor={(row) => row.receipt.id}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28, gap: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28 + tabBarInset, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 4, paddingBottom: 8 }}>
             <Text variant="heading" accessibilityRole="header">

@@ -83,7 +83,7 @@ function MobileApp() {
   return (
     <div className="m-app">
       <StatusBar />
-      <div className="m-body">
+      <div className={cx('m-body', !top && 'has-tabbar')}>
         {top?.kind === 'case' && (
           <CaseScreen
             slug={top.slug}

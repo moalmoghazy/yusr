@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarInset } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { ScriptLogo } from '@/components/ScriptLogo';
 import { SupervisionBadge } from '@/components/SupervisionBadge';
@@ -23,6 +24,7 @@ const LANGUAGES: ReadonlyArray<{ locale: Locale; label: string }> = [
 export default function Profile() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const { locale, t, setLocale } = useI18n();
   const version = Constants.expoConfig?.version ?? '0.0.0';
   const open = (path: string) => void WebBrowser.openBrowserAsync(`${WEB_URL}/${locale}${path}`);
@@ -30,7 +32,7 @@ export default function Profile() {
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 32, gap: 22 }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 32 + tabBarInset, gap: 22 }}
     >
       <Text variant="heading" accessibilityRole="header">
         {t('mobile.settings')}

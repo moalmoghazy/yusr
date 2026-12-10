@@ -1,5 +1,6 @@
 import type { IconName } from '@yusr/ui/icons';
 import { Tabs } from 'expo-router';
+import { GlassTabBar } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
@@ -11,17 +12,20 @@ const TABS: ReadonlyArray<{ name: 'index' | 'explore' | 'donations' | 'profile';
   { name: 'profile', icon: 'user' },
 ];
 
-/** Four tabs; in Arabic the bar runs right to left with the layout. */
+const ICONS = Object.fromEntries(TABS.map((tab) => [tab.name, tab.icon]));
+
+/** Four tabs in a floating glass bar (GlassTabBar); in Arabic the bar runs right to left with the layout. */
 export default function TabsLayout() {
   const theme = useTheme();
   const { t } = useI18n();
   return (
     <Tabs
+      tabBar={(props) => <GlassTabBar {...props} icons={ICONS} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.mutedForeground,
-        tabBarStyle: { backgroundColor: theme.colors.card, borderTopColor: theme.colors.border },
+        tabBarStyle: { position: 'absolute' },
         tabBarLabelStyle: { fontFamily: theme.fonts.semibold, fontSize: 11 },
       }}
     >

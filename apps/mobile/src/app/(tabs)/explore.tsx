@@ -3,6 +3,7 @@ import type { IconName } from '@yusr/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarInset } from '@/components/GlassTabBar';
 import { CaseCard } from '@/components/CaseCard';
 import { DonateSheet, type DonateTarget } from '@/components/DonateSheet';
 import { Icon } from '@/components/Icon';
@@ -19,6 +20,7 @@ const PAGE = 10;
 export default function Explore() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const { locale, t } = useI18n();
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
@@ -149,7 +151,13 @@ export default function Explore() {
             />
           )
         }
-        ListFooterComponent={loadingMore ? <ActivityIndicator color={theme.colors.primary} style={{ margin: 20 }} /> : <View style={{ height: 28 }} />}
+        ListFooterComponent={
+          loadingMore ? (
+            <ActivityIndicator color={theme.colors.primary} style={{ margin: 20, marginBottom: 20 + tabBarInset }} />
+          ) : (
+            <View style={{ height: 28 + tabBarInset }} />
+          )
+        }
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
         refreshControl={

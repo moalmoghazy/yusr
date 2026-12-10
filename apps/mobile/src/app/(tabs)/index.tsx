@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarInset } from '@/components/GlassTabBar';
 import { CaseCard } from '@/components/CaseCard';
 import { DonateSheet, type DonateTarget } from '@/components/DonateSheet';
 import { Icon } from '@/components/Icon';
@@ -25,6 +26,7 @@ interface HomeData {
 export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const { width } = useWindowDimensions();
   const { locale, t, f } = useI18n();
   const [donating, setDonating] = useState<DonateTarget | null>(null);
@@ -44,7 +46,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 32, gap: 26 }}
+        contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 32 + tabBarInset, gap: 26 }}
         refreshControl={<RefreshControl refreshing={query.refreshing} onRefresh={query.refresh} tintColor={theme.colors.primary} />}
       >
         <View style={[styles.pad, styles.topBar]}>
