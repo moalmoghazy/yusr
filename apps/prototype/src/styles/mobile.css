@@ -485,7 +485,6 @@
   display: grid;
   place-items: center;
   padding: 0 14px;
-  border-inline-start: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 /* A drawing of the phone's own share sheet (what Share.share() opens in the real app), iOS style. */
