@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { CaseCover } from '@/components/CaseCover';
 import { Countdown } from '@/components/Countdown';
+import { DocumentRequestSheet } from '@/components/DocumentRequestSheet';
 import { DonateSheet, type DonateTarget } from '@/components/DonateSheet';
 import { Icon } from '@/components/Icon';
 import { DonationProgress } from '@/components/Progress';
@@ -155,6 +156,7 @@ function Header({ item }: { item: CaseDetail }) {
 function Documents({ item }: { item: CaseDetail }) {
   const theme = useTheme();
   const { t, f, l } = useI18n();
+  const [requesting, setRequesting] = useState(false);
   if (item.documents.length === 0) return null;
   return (
     <Section title={t('case.documents')} note={t('case.redactedNotice')}>
@@ -175,6 +177,12 @@ function Documents({ item }: { item: CaseDetail }) {
           {document.redacted && <Pill icon="eye-off" text={t('case.redacted')} bg={theme.colors.muted} fg={theme.colors.mutedForeground} />}
         </Card>
       ))}
+      {item.documents.some((document) => document.redacted) && (
+        <>
+          <Button title={t('case.requestDocs.title')} icon="eye" variant="outline" onPress={() => setRequesting(true)} />
+          <DocumentRequestSheet item={item} visible={requesting} onClose={() => setRequesting(false)} />
+        </>
+      )}
     </Section>
   );
 }

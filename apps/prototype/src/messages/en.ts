@@ -76,6 +76,7 @@ export const protoEn: Widen<typeof protoAr> = {
       search: 'Search cases…',
       viewAll: 'All',
       impactTitle: 'Your impact this month, {name}',
+      impactTitleNoName: 'Your impact this month',
       impactBody: 'You supported {count}',
       impactShare: 'Share your giving with others',
       impactShareButton: 'Share',

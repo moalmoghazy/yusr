@@ -5,6 +5,7 @@ import {
   feeRuleFor,
   grossUpForFee,
   methodsForCurrency,
+  DEDICATION_MAX_LENGTH,
   parseAmountInput,
   resolveProvider,
   toE164,
@@ -80,6 +81,8 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
   const [method, setMethod] = useState<PaymentMethod>(methods[0]!);
   const [coverFees, setCoverFees] = useState(true);
   const [anonymous, setAnonymous] = useState(false);
+  /** «إهداء»: who the gift is for, e.g. in memory of someone; shown on the receipt. */
+  const [dedication, setDedication] = useState('');
   // Starts from «حسابي ← تبرّع باسم فاعل خير»; still changeable for this donation.
   useEffect(() => {
     let alive = true;
@@ -134,7 +137,7 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
       coverFees,
       anonymous,
       type,
-      dedication: null,
+      dedication: dedication.trim() || null,
       donor: { name: name.trim() || null, email: contactEmail, phone: contactPhone },
       contactChannel,
       locale,
@@ -275,6 +278,13 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
               {t('donate.zakatUnavailable')}
             </Text>
           )}
+          <Field
+            label={`${t('donate.dedication')} (${t('common.optional')})`}
+            value={dedication}
+            onChangeText={setDedication}
+            placeholder={t('donate.dedicationPlaceholder')}
+            maxLength={DEDICATION_MAX_LENGTH}
+          />
         </Section>
 
         <Section title={t('donate.method')}>
@@ -519,7 +529,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
   );
 }
 
-function Field({
+export function Field({
   label,
   suffix,
   invalid,

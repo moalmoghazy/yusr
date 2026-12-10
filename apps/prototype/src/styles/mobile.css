@@ -1510,3 +1510,74 @@
   align-items: center;
   gap: 6px;
 }
+
+/* Case documents and «اطلب الاطلاع على الوثائق» */
+.m-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.m-docs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.m-docs li > svg {
+  flex: none;
+  color: var(--primary);
+}
+.m-docs-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.86rem;
+}
+.m-docs small {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+.m-docs-body {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+.m-docs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--warning-soft, var(--muted));
+  color: var(--warning-soft-foreground, var(--foreground));
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.m-docs-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+.m-docs-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.85rem;
+}
+.m-docs-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 6px 4px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.m-sheet .m-field input {
+  font-size: 0.98rem;
+}

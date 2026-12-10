@@ -13,6 +13,7 @@ import { SupervisionBadge } from '@/components/SupervisionBadge';
 import { Text } from '@/components/Text';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { useSession } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 import { useQuery } from '@/lib/use-query';
 
@@ -41,6 +42,8 @@ export default function Home() {
   });
   const onDonate = (item: CaseSummary, presetMinor?: number) => setDonating({ item, presetMinor });
   const railCard = Math.min(320, width - 56);
+  // The account holder's own name; a guest sees «أهلًا» alone.
+  const accountName = useSession().user?.name?.trim();
   const data = query.data;
 
   return (
@@ -53,9 +56,16 @@ export default function Home() {
           <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel={t('a11y.logo')}>
             <ScriptLogo height={36} />
           </View>
-          <Text variant="caption" muted>
-            {t(new Date().getHours() < 12 ? 'mobile.greetingMorning' : 'mobile.greetingEvening')}
-          </Text>
+          <View style={styles.hello}>
+            <Text variant="caption" muted>
+              {t('mobile.greeting')}
+            </Text>
+            {!!accountName && (
+              <Text variant="label" numberOfLines={1}>
+                {accountName}
+              </Text>
+            )}
+          </View>
         </View>
 
         <View style={[styles.pad, { gap: 14 }]}>
@@ -146,6 +156,7 @@ function SectionHeader({ title, icon, onSeeAll }: { title: string; icon: 'clock'
 }
 
 const styles = StyleSheet.create({
+  hello: { alignItems: 'flex-end', maxWidth: '55%' },
   pad: { paddingHorizontal: 20 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   stats: { flexDirection: 'row', gap: 10 },

@@ -77,6 +77,7 @@ export const protoAr = {
       search: 'ابحث عن حالة…',
       viewAll: 'الكل',
       impactTitle: 'أثرك يا {name} هذا الشهر',
+      impactTitleNoName: 'أثرك هذا الشهر',
       impactBody: 'ساهمت في {count}',
       impactShare: 'شارك عطاءك مع الآخرين',
       impactShareButton: 'شارك',

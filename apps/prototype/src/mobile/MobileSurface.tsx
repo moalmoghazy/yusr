@@ -2,12 +2,15 @@ import {
   CASE_CATEGORIES,
   CATEGORY_META,
   CURRENCY_META,
+  DEDICATION_MAX_LENGTH,
   computeProgress,
   groupDigits,
+  toE164,
   type CaseCategory,
   type CaseSummary,
   type CreateDonationResponse,
 } from '@yusr/core';
+import { documentRequestSchema } from '@yusr/core/schemas';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
@@ -177,17 +180,17 @@ function StatusBar() {
 function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onExplore: () => void }) {
   const { t, f } = useT();
   const l = useL();
-  const now = useNow();
   const urgent = useRead((read) => read.cases({ urgentOnly: true, sort: 'urgent', limit: 5 }).items);
   const close = useRead((read) => read.cases({ sort: 'closest', limit: 4 }).items);
   const notifications = useRead((read) => read.myNotifications().filter((n) => !n.read).length);
-  const hour = new Date(now).getHours();
+  // The account holder's own name from sign-in; a guest (or an account with no name yet) sees «أهلًا» alone.
+  const accountName = useProtoSession().name;
   return (
     <div className="m-screen">
       <header className="m-home-head">
         <div>
-          <span className="m-greeting">{hour < 12 ? t('mobile.greetingMorning') : t('mobile.greetingEvening')}</span>
-          <strong className="m-name">{l(backend.currentDonor.name)}</strong>
+          <span className="m-greeting">{t('mobile.greeting')}</span>
+          {accountName && <strong className="m-name">{accountName}</strong>}
         </div>
         <button type="button" className="m-icon-btn" aria-label={t('portal.notifications')}>
           <Icon name="bell" size={21} />
@@ -290,7 +293,6 @@ const SHARE_URL = 'https://yusr-eg.vercel.app';
  */
 function ImpactBanner() {
   const { t, locale } = useT();
-  const l = useL();
   const now = useNow();
   const [copied, setCopied] = useState(false);
   const count = useRead(
@@ -307,7 +309,8 @@ function ImpactBanner() {
           .map((d) => d.caseId),
       ).size,
   );
-  const firstName = (l(backend.currentDonor.name) ?? '').split(' ')[0] ?? '';
+  const firstName = (useProtoSession().name ?? '').split(' ')[0] ?? '';
+  const impactTitle = firstName ? t('proto.mobile.impactTitle', { name: firstName }) : t('proto.mobile.impactTitleNoName');
   const cases = t('units.cases', { count });
   const url = `${SHARE_URL}/${locale}`;
   const text = t('proto.mobile.impactShareText', { count: cases });
@@ -327,9 +330,9 @@ function ImpactBanner() {
     }
   };
   return (
-    <section className="m-impact" aria-label={t('proto.mobile.impactTitle', { name: firstName })}>
+    <section className="m-impact" aria-label={impactTitle}>
       <div className="m-impact-text">
-        <strong>{t('proto.mobile.impactTitle', { name: firstName })}</strong>
+        <strong>{impactTitle}</strong>
         <span className="m-impact-count">{t('proto.mobile.impactBody', { count: cases })}</span>
         <div className="m-impact-share">
           <span>{t('proto.mobile.impactShare')}</span>
@@ -458,6 +461,7 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
   const l = useL();
   const item = useRead((read) => read.caseBySlug(slug));
   const [sheet, setSheet] = useState(false);
+  const [docsSheet, setDocsSheet] = useState(false);
   if (!item) return null;
   const story = (l(item.story) ?? '').split('\n\n');
   return (
@@ -513,7 +517,33 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
             </li>
           ))}
         </ul>
+        {item.documents.length > 0 && (
+          <>
+            <h2>{t('case.documents')}</h2>
+            <ul className="m-docs">
+              {item.documents.map((document) => (
+                <li key={document.id}>
+                  <Icon name="file-text" size={18} />
+                  <span className="m-docs-text">
+                    <strong>{t(`case.documentKinds.${document.kind}`)}</strong>
+                    <small>
+                      {t('units.pages', { count: document.pages })} · {f.date(document.issuedAt, 'short')}
+                    </small>
+                  </span>
+                  {document.redacted && <Badge tone="neutral">{t('case.redacted')}</Badge>}
+                </li>
+              ))}
+            </ul>
+            {item.documents.some((document) => document.redacted) && (
+              <Button block variant="outline" icon="eye" onClick={() => setDocsSheet(true)}>
+                {t('case.requestDocs.title')}
+              </Button>
+            )}
+          </>
+        )}
       </div>
+      {docsSheet &&
+        createPortal(<DocumentRequestSheet slug={item.slug} onClose={() => setDocsSheet(false)} />, document.querySelector('.m-app') ?? document.body)}
       {item.status === 'published' && (
         <div className="m-cta">
           <Button block size="lg" icon="heart" onClick={() => setSheet(true)}>
@@ -521,16 +551,18 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
           </Button>
         </div>
       )}
-      {sheet && (
-        <DonateSheet
-          item={item}
-          onClose={() => setSheet(false)}
-          onDone={(response, pending) => {
-            setSheet(false);
-            onDone(response, pending);
-          }}
-        />
-      )}
+      {sheet &&
+        createPortal(
+          <DonateSheet
+            item={item}
+            onClose={() => setSheet(false)}
+            onDone={(response, pending) => {
+              setSheet(false);
+              onDone(response, pending);
+            }}
+          />,
+          document.querySelector('.m-app') ?? document.body,
+        )}
     </div>
   );
 }
@@ -606,6 +638,17 @@ function DonateSheet({
               onChange={draft.setCoverFees}
               label={t('donate.coverFees', { fee: f.money(draft.coverPreview, draft.currency) })}
             />
+            <label className="m-field">
+              <span>
+                {t('donate.dedication')} <small>({t('common.optional')})</small>
+              </span>
+              <input
+                maxLength={DEDICATION_MAX_LENGTH}
+                value={draft.dedication}
+                placeholder={t('donate.dedicationPlaceholder')}
+                onChange={(event) => draft.setDedication(event.target.value)}
+              />
+            </label>
             <span className="m-label">{t('proto.mobile.payWith')}</span>
             <div className="m-methods" role="radiogroup">
               {methods.map((method) => (
@@ -632,6 +675,93 @@ function DonateSheet({
               className={draft.method === 'apple_pay' ? 'm-pay-apple' : undefined}
             >
               {t('donate.pay', { amount: draft.breakdown ? f.money(draft.breakdown.chargedMinor, draft.currency) : '' })}
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** «اطلب الاطلاع على الوثائق», as on the website: name, WhatsApp and agreement to view only. */
+function DocumentRequestSheet({ slug, onClose }: { slug: string; onClose: () => void }) {
+  const { t } = useT();
+  const l = useL();
+  const session = useProtoSession();
+  const [name, setName] = useState(session.name ?? l(backend.currentDonor.name) ?? '');
+  const [whatsapp, setWhatsapp] = useState(session.phone ? session.phone.replace(/^\+20/, '0') : '');
+  const [agree, setAgree] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const send = async () => {
+    const parsed = documentRequestSchema.safeParse({ name: name.trim(), whatsapp: toE164(whatsapp.trim(), 'EG'), viewOnly: agree });
+    if (!parsed.success) {
+      setProblem(t('errors.VALIDATION_FAILED'));
+      return;
+    }
+    try {
+      await backend.client.requestDocuments(slug, parsed.data);
+      setSent(true);
+    } catch {
+      setProblem(t('errors.generic'));
+    }
+  };
+
+  return (
+    <div className="m-sheet-root">
+      <div className="m-sheet-overlay" onClick={onClose} aria-hidden />
+      <div className="m-sheet" role="dialog" aria-modal="true" aria-label={t('case.requestDocs.title')}>
+        <span className="m-grabber" aria-hidden />
+        <div className="m-sheet-head">
+          <h2>{sent ? t('case.requestDocs.sentTitle') : t('case.requestDocs.title')}</h2>
+          <button type="button" className="m-icon-btn" onClick={onClose} aria-label={t('case.requestDocs.close')}>
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        {sent ? (
+          <div className="m-docs-sent">
+            <span className="result-icon">
+              <Icon name="check" size={30} strokeWidth={2.4} />
+            </span>
+            <p>{t('case.requestDocs.sentBody')}</p>
+            <Button block variant="outline" onClick={onClose}>
+              {t('case.requestDocs.close')}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <p className="m-docs-body">{t('case.requestDocs.body')}</p>
+            <label className="m-field">
+              <span>{t('case.requestDocs.name')}</span>
+              <input value={name} maxLength={80} autoComplete="name" onChange={(event) => setName(event.target.value)} />
+            </label>
+            <label className="m-field">
+              <span>{t('case.requestDocs.whatsapp')}</span>
+              <input
+                dir="ltr"
+                type="tel"
+                inputMode="tel"
+                placeholder="01xxxxxxxxx"
+                value={whatsapp}
+                onChange={(event) => {
+                  setWhatsapp(event.target.value);
+                  setProblem(null);
+                }}
+              />
+              <small>{t('case.requestDocs.whatsappHint')}</small>
+            </label>
+            <p className="m-docs-note">
+              <Icon name="eye-off" size={16} /> {t('case.requestDocs.viewOnly')}
+            </p>
+            <Switch checked={agree} onChange={setAgree} label={t('case.requestDocs.agree')} />
+            {problem && (
+              <p className="m-docs-error" role="alert">
+                {problem}
+              </p>
+            )}
+            <Button block size="lg" icon="send" disabled={!agree} onClick={() => void send()}>
+              {t('case.requestDocs.send')}
             </Button>
           </>
         )}

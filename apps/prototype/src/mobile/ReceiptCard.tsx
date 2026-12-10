@@ -2,7 +2,7 @@ import type { Currency, Localized } from '@yusr/core';
 import { SCRIPT_LOGO, SCRIPT_LOGO_BRAND } from '@yusr/theme';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { backend } from '../app/backend';
+import { useProtoSession } from '../app/proto-session';
 import { useL, useT } from '../app/i18n';
 import { ScriptMark } from '../ui/brand';
 import { Icon } from '../ui/icons';
@@ -28,7 +28,7 @@ export function ReceiptCelebration({ receipt, onClose }: { receipt: ReceiptCardD
   const { t, f } = useT();
   const l = useL();
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
-  const name = l(backend.currentDonor.name) ?? '';
+  const name = useProtoSession().name?.trim() ?? '';
   const thanks = name ? t('mobile.receiptCard.thanksName', { name }) : t('mobile.receiptCard.thanks');
   const amount = receipt.amountMinor !== null && receipt.currency ? f.money(receipt.amountMinor, receipt.currency) : null;
   const title = l(receipt.caseTitle) ?? '';

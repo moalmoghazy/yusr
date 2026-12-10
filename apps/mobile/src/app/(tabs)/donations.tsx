@@ -248,7 +248,7 @@ export default function Donations() {
       </ScrollView>
       <ReceiptCelebration
         receipt={celebrated?.receipt ?? null}
-        donorName={celebrated?.donorName ?? session.user?.name ?? null}
+        donorName={session.user?.name || celebrated?.donorName || null}
         onClose={() => setCelebrated(null)}
         onDetails={() => {
           const row = celebrated;
