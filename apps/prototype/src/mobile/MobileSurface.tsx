@@ -8,7 +8,7 @@ import {
   type CaseSummary,
   type CreateDonationResponse,
 } from '@yusr/core';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
@@ -638,13 +638,57 @@ function PendingScreen({ response, onDone }: { response: CreateDonationResponse;
   );
 }
 
+/**
+ * «تبرعاتي» in four sections: the cases the donor helped (with when they gave), their receipts (each opens the
+ * thank-you card), their payment history (amount, how they paid, status) and cases like the ones they gave to.
+ */
 function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
   const { t, f } = useT();
   const l = useL();
   const now = useNow();
   const mine = useRead((read) => read.myDonations());
-  const notifications = useRead((read) => read.myNotifications().slice(0, 3));
+  const notifications = useRead((read) =>
+    read
+      .myNotifications()
+      .filter((item) => item.kind !== 'receipt')
+      .slice(0, 2),
+  );
   const [receipt, setReceipt] = useState<ReceiptCardData | null>(null);
+  const paid = mine.filter((donation) => donation.status === 'succeeded');
+
+  // One row per case, newest gift first, with how many times and when the donor last gave.
+  const helped = useRead((read) => {
+    const byCase = new Map<string, { item: CaseSummary; count: number; last: string }>();
+    for (const donation of mine) {
+      if (donation.status !== 'succeeded') continue;
+      const at = donation.succeededAt ?? donation.createdAt;
+      const entry = byCase.get(donation.caseId);
+      if (entry) {
+        entry.count += 1;
+        if (at > entry.last) entry.last = at;
+        continue;
+      }
+      const item = read.caseBySlug(donation.caseSlug);
+      if (item) byCase.set(donation.caseId, { item, count: 1, last: at });
+    }
+    return [...byCase.values()].sort((a, b) => b.last.localeCompare(a.last));
+  });
+
+  // Open cases in the categories the donor gave to (most given first), leaving out the ones they already helped.
+  const suggested = useRead((read) => {
+    const weight = new Map<CaseCategory, number>();
+    for (const { item, count } of helped) weight.set(item.category, (weight.get(item.category) ?? 0) + count);
+    const categories = [...weight.entries()].sort((a, b) => b[1] - a[1]).map(([category]) => category);
+    const given = new Set(helped.map(({ item }) => item.id));
+    const pool = read.cases({ categories, limit: 40 }).items.filter((item) => !given.has(item.id) && item.raisedMinor < item.goalMinor);
+    // Take turns between categories so one doesn't fill every slot.
+    const queues = categories.map((category) => pool.filter((item) => item.category === category));
+    const picked: CaseSummary[] = [];
+    while (picked.length < 4 && queues.some((queue) => queue.length > 0))
+      for (const queue of queues) if (queue.length > 0 && picked.length < 4) picked.push(queue.shift()!);
+    return picked;
+  });
+
   return (
     <div className="m-screen">
       <h1 className="m-title">{t('mobile.tabs.donations')}</h1>
@@ -652,55 +696,140 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
       {notifications.length > 0 && (
         <div className="m-notes">
           {notifications.map((notification) => (
-            <button
-              key={notification.id}
-              type="button"
-              className={cx('m-note', `m-note-${notification.kind}`)}
-              onClick={() =>
-                notification.kind === 'receipt' && notification.receiptNumber
-                  ? setReceipt({
-                      receiptNumber: notification.receiptNumber,
-                      caseTitle: notification.caseTitle,
-                      amountMinor: notification.amountMinor,
-                      currency: notification.currency,
-                    })
-                  : onOpen(notification.caseSlug)
-              }
-            >
-              <Icon name={notification.kind === 'receipt' ? 'receipt' : notification.kind === 'funded' ? 'gift' : 'landmark'} size={17} />
+            <button key={notification.id} type="button" className={cx('m-note', `m-note-${notification.kind}`)} onClick={() => onOpen(notification.caseSlug)}>
+              <Icon name={notification.kind === 'funded' ? 'gift' : 'landmark'} size={17} />
               <span>
                 {notification.kind === 'funded'
                   ? t('portal.notificationFunded', { title: l(notification.caseTitle) ?? '' })
-                  : notification.kind === 'disbursed'
-                    ? t('portal.notificationDisbursed', {
-                        amount: notification.amountMinor && notification.currency ? f.money(notification.amountMinor, notification.currency) : '',
-                        payee: l(notification.payee) ?? '',
-                        title: l(notification.caseTitle) ?? '',
-                      })
-                    : t('portal.notificationReceipt', { number: notification.receiptNumber ?? '' })}
+                  : t('portal.notificationDisbursed', {
+                      amount: notification.amountMinor && notification.currency ? f.money(notification.amountMinor, notification.currency) : '',
+                      payee: l(notification.payee) ?? '',
+                      title: l(notification.caseTitle) ?? '',
+                    })}
                 <small>{f.relative(notification.at, now)}</small>
               </span>
             </button>
           ))}
         </div>
       )}
-      <div className="m-list">
-        {mine.map((donation) => (
-          <button key={donation.id} type="button" className="m-gift" onClick={() => onOpen(donation.caseSlug)}>
-            <span className="m-gift-icon">
-              <Icon name={METHOD_ICON[donation.method]} size={18} />
-            </span>
-            <span className="m-gift-body">
-              <strong>{l(donation.caseTitle)}</strong>
-              <small>
-                {f.date(donation.createdAt, 'short')} · {t(`donationStatus.${donation.status}`)}
-              </small>
-            </span>
-            <b>{f.money(donation.amountMinor, donation.currency)}</b>
-          </button>
-        ))}
-      </div>
+
+      {mine.length === 0 && <p className="m-hint">{t('mobile.donationsPage.empty')}</p>}
+
+      {helped.length > 0 && (
+        <DonationsSection title={t('mobile.donationsPage.cases')} count={helped.length}>
+          {(limit) =>
+            helped.slice(0, limit).map(({ item, count, last }) => (
+              <button key={item.id} type="button" className="m-row m-helped" onClick={() => onOpen(item.slug)}>
+                <span className="m-row-thumb">
+                  <CaseCover category={item.category} seed={item.coverSeed} />
+                </span>
+                <span className="m-row-body">
+                  <strong>{l(item.title)}</strong>
+                  <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} size="sm" showAmounts={false} />
+                  <span className="m-row-meta">
+                    <span>
+                      <Icon name="clock" size={13} />{' '}
+                      {count > 1
+                        ? t('mobile.donationsPage.donatedTimes', { donations: t('units.donations', { count }), when: f.dateTime(last) })
+                        : t('mobile.donationsPage.donatedAt', { when: f.dateTime(last) })}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            ))
+          }
+        </DonationsSection>
+      )}
+
+      {paid.length > 0 && (
+        <DonationsSection title={t('mobile.donationsPage.receipts')} count={paid.length}>
+          {(limit) =>
+            paid.slice(0, limit).map((donation) => (
+              <button
+                key={donation.id}
+                type="button"
+                className="m-gift m-receipt-row"
+                onClick={() =>
+                  setReceipt({
+                    receiptNumber: donation.receiptNumber,
+                    caseTitle: donation.caseTitle,
+                    amountMinor: donation.chargedMinor,
+                    currency: donation.currency,
+                  })
+                }
+              >
+                <span className="m-gift-icon m-receipt-icon">
+                  <Icon name="receipt" size={18} />
+                </span>
+                <span className="m-gift-body">
+                  <strong className="mono" dir="ltr">
+                    {donation.receiptNumber}
+                  </strong>
+                  <small>{l(donation.caseTitle)}</small>
+                </span>
+                <Icon name="forward" size={16} />
+              </button>
+            ))
+          }
+        </DonationsSection>
+      )}
+
+      {mine.length > 0 && (
+        <DonationsSection title={t('mobile.donationsPage.payments')} count={mine.length}>
+          {(limit) =>
+            mine.slice(0, limit).map((donation) => (
+              <div key={donation.id} className="m-gift m-payment">
+                <span className="m-gift-icon">
+                  <Icon name={METHOD_ICON[donation.method]} size={18} />
+                </span>
+                <span className="m-gift-body">
+                  <strong>
+                    {t(`payment.methods.${donation.method}`)} · {t(`payment.providers.${donation.provider}`)}
+                  </strong>
+                  <small>
+                    {f.dateTime(donation.succeededAt ?? donation.createdAt)} · {t(`donationStatus.${donation.status}`)}
+                  </small>
+                </span>
+                <b>{f.money(donation.chargedMinor, donation.currency)}</b>
+              </div>
+            ))
+          }
+        </DonationsSection>
+      )}
+
+      {suggested.length > 0 && (
+        <section className="m-section">
+          <div className="m-section-head m-section-head-stack">
+            <h2>{t('mobile.donationsPage.suggested')}</h2>
+            <small>{t('mobile.donationsPage.suggestedHint')}</small>
+          </div>
+          <div className="m-list">
+            {suggested.map((item) => (
+              <CaseRow key={item.id} item={item} onOpen={onOpen} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
+  );
+}
+
+/** A «تبرعاتي» section that shows its first three rows and opens to all of them. */
+function DonationsSection({ title, count, children }: { title: string; count: number; children: (limit: number) => ReactNode }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="m-section">
+      <div className="m-section-head">
+        <h2>{title}</h2>
+        {count > 3 && (
+          <button type="button" onClick={() => setOpen(!open)}>
+            {open ? t('mobile.donationsPage.showLess') : t('mobile.donationsPage.showAll', { count })}
+          </button>
+        )}
+      </div>
+      <div className="m-list">{children(open ? count : 3)}</div>
+    </section>
   );
 }
 

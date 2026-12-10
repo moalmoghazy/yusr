@@ -34,7 +34,7 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
-const METHOD_ICON: Record<PaymentMethod, IconName> = {
+export const METHOD_ICON: Record<PaymentMethod, IconName> = {
   card: 'credit-card',
   apple_pay: 'smartphone',
   mada: 'credit-card',

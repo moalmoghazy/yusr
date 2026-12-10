@@ -1336,3 +1336,29 @@
     animation: none;
   }
 }
+
+/* «تبرعاتي» sections. */
+.m-section-head-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.m-section-head-stack small {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.m-helped .m-row-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.m-receipt-icon {
+  background: color-mix(in srgb, var(--highlight) 22%, var(--card));
+  color: var(--foreground);
+}
+.m-receipt-row {
+  cursor: pointer;
+}
+.m-receipt-row strong {
+  text-align: start;
+}

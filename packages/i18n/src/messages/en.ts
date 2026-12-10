@@ -1733,6 +1733,19 @@ export const en: Messages = {
     giveAnonymously: 'Give as «a well-wisher»',
     giveAnonymouslyHint:
       'Your name is hidden on all your donations and everyone sees «a well-wisher»; your receipt keeps your name. You can change it on any donation.',
+    donationsPage: {
+      cases: 'Cases you helped ease',
+      donatedAt: 'You gave {when}',
+      donatedTimes: '{donations} · last {when}',
+      receipts: 'Your receipts',
+      receiptLine: 'Receipt {number}',
+      payments: 'Your payment history',
+      suggested: 'Suggested cases',
+      suggestedHint: 'Cases like the ones you gave to',
+      showAll: 'Show all ({count})',
+      showLess: 'Show less',
+      empty: 'No donations from this device yet. Your gifts and their receipts show here.',
+    },
     receiptCard: {
       title: 'Donation receipt',
       thanksName: 'Thank you, {name}, for this contribution',
