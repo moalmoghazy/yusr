@@ -4,7 +4,7 @@ import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
 import { useL, useT } from '../app/i18n';
 import { usePrototype } from '../app/prefs';
-import { LogoMark } from '../ui/brand';
+import { ScriptMark } from '../ui/brand';
 import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
 import { Icon, type IconName } from '../ui/icons';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
@@ -166,6 +166,7 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
           {notifications > 0 && <span className="m-dot" />}
         </button>
       </header>
+      <ImpactBanner />
       <button type="button" className="m-search" onClick={onExplore}>
         <Icon name="search" size={18} />
         <span>{t('proto.mobile.search')}</span>
@@ -218,31 +219,74 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
           ))}
         </div>
       </section>
-
-      <ImpactBanner />
     </div>
   );
 }
 
+/** The site the share link opens (the public demo while Yusr is pre-launch). */
+const SHARE_URL = 'https://yusr-eg.vercel.app';
+
+/**
+ * «أثرك يا … هذا الشهر»: the logo as it is on one side; on the other, how many cases the donor gave to this
+ * calendar month and a share button (the system share sheet, or copying the link where there is none).
+ */
 function ImpactBanner() {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const l = useL();
+  const now = useNow();
+  const [copied, setCopied] = useState(false);
   const count = useRead(
     (read) =>
       new Set(
         read
           .myDonations()
-          .filter((d) => d.status === 'succeeded')
+          .filter((d) => {
+            if (d.status !== 'succeeded') return false;
+            const at = new Date(d.succeededAt ?? d.createdAt);
+            const today = new Date(now);
+            return at.getFullYear() === today.getFullYear() && at.getMonth() === today.getMonth();
+          })
           .map((d) => d.caseId),
       ).size,
   );
+  const firstName = (l(backend.currentDonor.name) ?? '').split(' ')[0] ?? '';
+  const cases = t('units.cases', { count });
+  const share = async () => {
+    const url = `${SHARE_URL}/${locale}`;
+    const text = t('proto.mobile.impactShareText', { count: cases });
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: t('proto.mobile.impactShare'), text, url });
+        return;
+      }
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // No clipboard in this frame: nothing to do.
+    }
+  };
   return (
-    <div className="m-impact">
-      <LogoMark size={34} bowl="currentColor" />
-      <div>
-        <strong>{t('proto.mobile.impactTitle')}</strong>
-        <span>{t('proto.mobile.impactBody', { count: t('units.cases', { count }) })}</span>
+    <section className="m-impact" aria-label={t('proto.mobile.impactTitle', { name: firstName })}>
+      <div className="m-impact-text">
+        <strong>{t('proto.mobile.impactTitle', { name: firstName })}</strong>
+        <span className="m-impact-count">{t('proto.mobile.impactBody', { count: cases })}</span>
+        <div className="m-impact-share">
+          <span>{t('proto.mobile.impactShare')}</span>
+          <button type="button" className="m-impact-btn" onClick={share}>
+            <Icon name={copied ? 'check' : 'share'} size={15} strokeWidth={2} />
+            {copied ? t('proto.mobile.impactCopied') : t('proto.mobile.impactShareButton')}
+          </button>
+        </div>
       </div>
-    </div>
+      <div className="m-impact-logo" aria-hidden>
+        <ScriptMark height={44} />
+      </div>
+    </section>
   );
 }
 

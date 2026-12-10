@@ -415,25 +415,78 @@
   font-size: 0.84rem;
 }
 
+/* «أثرك يا … هذا الشهر»: text and share on one side, the logo as it is on the other. */
 .m-impact {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--y-shadow-sm, 0 1px 2px rgb(0 0 0 / 0.06));
 }
 
-.m-impact > div {
+.m-impact-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.45;
+  gap: 2px;
+  padding: 14px 16px;
+  line-height: 1.5;
 }
 
-.m-impact span {
-  opacity: 0.85;
-  font-size: 0.84rem;
+.m-impact-text > strong {
+  font-size: 0.98rem;
+}
+
+.m-impact-count {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.m-impact-share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.m-impact-share > span {
+  white-space: nowrap;
+}
+
+.m-impact-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.m-impact-btn:active {
+  transform: scale(0.96);
+}
+
+.m-impact-logo {
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border-inline-start: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary-soft) 70%, var(--card));
 }
 
 /* Case screen */
