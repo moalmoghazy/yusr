@@ -1,5 +1,6 @@
 import { CASE_CATEGORIES, CURRENCY_META, computeProgress, groupDigits, type CaseCategory, type CaseSummary, type CreateDonationResponse } from '@yusr/core';
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
 import { useL, useT } from '../app/i18n';
@@ -251,17 +252,15 @@ function ImpactBanner() {
   );
   const firstName = (l(backend.currentDonor.name) ?? '').split(' ')[0] ?? '';
   const cases = t('units.cases', { count });
-  const share = async () => {
-    const url = `${SHARE_URL}/${locale}`;
-    const text = t('proto.mobile.impactShareText', { count: cases });
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: t('proto.mobile.impactShare'), text, url });
-        return;
-      }
-    } catch (error) {
-      if ((error as Error).name === 'AbortError') return;
-    }
+  const url = `${SHARE_URL}/${locale}`;
+  const text = t('proto.mobile.impactShareText', { count: cases });
+  const [sheet, setSheet] = useState(false);
+  // The real app calls React Native's Share.share(), which opens the phone's own share sheet; inside this
+  // drawn phone the prototype draws that sheet.
+  const share = () => setSheet(true);
+  const done = async (target: ShareTarget) => {
+    setSheet(false);
+    if (target !== 'copy') return;
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);
       setCopied(true);
@@ -286,7 +285,53 @@ function ImpactBanner() {
       <div className="m-impact-logo" aria-hidden>
         <ScriptMark height={44} />
       </div>
+      {sheet &&
+        createPortal(
+          <SystemShareSheet text={text} url={url} onClose={() => setSheet(false)} onPick={done} />,
+          document.querySelector('.m-app') ?? document.body,
+        )}
     </section>
+  );
+}
+
+type ShareTarget = 'messages' | 'whatsapp' | 'mail' | 'facebook' | 'copy';
+const SHARE_TARGETS: ReadonlyArray<{ key: ShareTarget; icon: IconName | null; glyph?: string; color: string }> = [
+  { key: 'messages', icon: 'message', color: '#34C759' },
+  { key: 'whatsapp', icon: 'message', color: '#25D366' },
+  { key: 'mail', icon: 'mail', color: '#0A84FF' },
+  { key: 'facebook', icon: null, glyph: 'f', color: '#1877F2' },
+  { key: 'copy', icon: 'copy', color: '#8E8E93' },
+];
+
+/** A drawing of the phone's own share sheet (iOS style): what the real app's Share.share() opens. */
+function SystemShareSheet({ text, url, onClose, onPick }: { text: string; url: string; onClose: () => void; onPick: (target: ShareTarget) => void }) {
+  const { t } = useT();
+  return (
+    <div className="m-sheet-root m-os-share-root">
+      <div className="m-sheet-overlay" onClick={onClose} aria-hidden />
+      <div className="m-os-share" role="dialog" aria-modal="true" aria-label={t('proto.mobile.impactShare')}>
+        <div className="m-os-share-head">
+          <span className="m-os-share-app">
+            <ScriptMark height={22} />
+          </span>
+          <span className="m-os-share-preview">
+            <strong>{text}</strong>
+            <small dir="ltr">{url.replace('https://', '')}</small>
+          </span>
+          <button type="button" className="m-os-share-x" onClick={onClose} aria-label={t('proto.mobile.shareClose')}>
+            <Icon name="x" size={14} strokeWidth={2.4} />
+          </button>
+        </div>
+        <div className="m-os-share-apps">
+          {SHARE_TARGETS.map((target) => (
+            <button key={target.key} type="button" onClick={() => onPick(target.key)}>
+              <span style={{ background: target.color }}>{target.icon ? <Icon name={target.icon} size={26} strokeWidth={2} /> : <b>{target.glyph}</b>}</span>
+              <small>{t(`proto.mobile.shareTo.${target.key}`)}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
