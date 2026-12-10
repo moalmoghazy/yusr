@@ -121,8 +121,8 @@ export function centreScriptLogo(size: number, share: number): string {
 export const SCRIPT_ICON_SHARE = { icon: 0.74, adaptive: 0.56 } as const;
 
 /**
- * The square app icon: the word in its own green and orange on `background` (the dark theme's background,
- * as the app is dark only). Without a background the square is transparent (Android's adaptive foreground).
+ * The square app icon: the word in the logo's turquoise and gold on `background` (white, as the app is
+ * light only). Without a background the square is transparent (Android's adaptive foreground).
  */
 export function scriptAppIconSvg(options: { size?: number; share?: number; background?: string; glow?: string } = {}): string {
   const size = options.size ?? 1024;

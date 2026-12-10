@@ -19,6 +19,7 @@ import {
   patternStyleFor,
   patternTileSvg,
   SCRIPT_ICON_SHARE,
+  SCRIPT_LOGO_BRAND,
   scriptAppIconSvg,
   scriptLogoSvg,
   tailwindThemeCss,
@@ -53,11 +54,10 @@ for (const tone of ['brand', 'light', 'dark'] as const) {
   writeFileSync(join(assets, 'backgrounds', `yusr-background-1920x1200-${tone}.svg`), logoBackgroundSvg({ tone }));
 }
 
-// The mobile app's icon, Android adaptive foreground and splash: «خطّ اليُسر» on the dark theme (the app is dark only).
+// The mobile app's icon, Android adaptive foreground and splash: «خطّ اليُسر» on white, with a soft turquoise glow (the app is light only).
 // Render them to apps/mobile/assets/{icon,adaptive-icon,splash-logo}.png at 1024 px (splash: 1200 px wide).
 mkdirSync(join(assets, 'mobile'), { recursive: true });
-const { background, primary } = defaultTheme.colors.dark;
-writeFileSync(join(assets, 'mobile', 'icon.svg'), scriptAppIconSvg({ background, glow: primary }));
+writeFileSync(join(assets, 'mobile', 'icon.svg'), scriptAppIconSvg({ background: '#FFFFFF', glow: SCRIPT_LOGO_BRAND.ink }));
 writeFileSync(join(assets, 'mobile', 'adaptive-icon.svg'), scriptAppIconSvg({ share: SCRIPT_ICON_SHARE.adaptive }));
 writeFileSync(join(assets, 'mobile', 'splash-logo.svg'), scriptLogoSvg({}, 1200));
 

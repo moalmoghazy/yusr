@@ -6,7 +6,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "org.yusr.app",
@@ -23,7 +23,7 @@
       "package": "org.yusr.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#08140D"
+        "backgroundColor": "#FFFFFF"
       },
       "intentFilters": [
         {
@@ -63,7 +63,7 @@
         {
           "image": "./assets/splash-logo.png",
           "imageWidth": 200,
-          "backgroundColor": "#08140D"
+          "backgroundColor": "#F7FAFA"
         }
       ],
       [

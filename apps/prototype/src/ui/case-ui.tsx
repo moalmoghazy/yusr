@@ -2,7 +2,6 @@ import { CATEGORY_META, computeCountdown, computeProgress, regionByCode, type Ca
 import { useI18n } from '@yusr/i18n/react';
 import { useNow } from '../app/clock';
 import { Icon, type IconName } from './icons';
-import { PatternDefs } from './pattern';
 import { Badge, cx, useAnimatedNumber, type Tone } from './primitives';
 
 /** A category's icon — the one @yusr/core assigns, shared with the website and the app. */
@@ -183,15 +182,12 @@ export function CountdownBlocks({ deadline }: { deadline: string | null }) {
 }
 
 /**
- * Illustrated cover — no beneficiary photos by design. Each category has a motif,
- * placed on the brand's Andalusian lattice; the seed varies composition per case.
+ * Illustrated cover — no beneficiary photos by design. Each category's motif on its plain tone, as on the
+ * website and in the app (no lattice, no circles); the seed only moves the motif.
  */
 export function CaseCover({ category, seed, className, label }: { category: CaseCategory; seed: number; className?: string; label?: string }) {
   const tone = CATEGORY_META[category].tone;
   const variant = seed % 4;
-  const cx1 = 60 + (seed % 7) * 26;
-  const cy1 = 40 + (seed % 5) * 22;
-  const patternId = `lattice-${category}-${seed}`;
   return (
     <svg
       className={cx('case-cover', `tone-${tone}`, className)}
@@ -201,17 +197,10 @@ export function CaseCover({ category, seed, className, label }: { category: Case
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <defs>
-        <PatternDefs id={patternId} transform={`translate(${(seed * 13) % 64} ${(seed * 7) % 64})`} />
-      </defs>
       <rect width="320" height="180" className="cover-bg" />
-      <rect width="320" height="180" fill={`url(#${patternId})`} className="cover-lattice" />
-      <circle cx={cx1} cy={cy1} r={70 + variant * 12} className="cover-orb" />
-      <circle cx={320 - cx1 / 2} cy={170 - cy1 / 3} r={36 + variant * 6} className="cover-orb cover-orb-2" />
       <g transform={`translate(${variant % 2 === 0 ? 196 : 76} ${44 + (seed % 3) * 6}) scale(3.4)`} className="cover-glyph">
         <CoverGlyph category={category} />
       </g>
-      <circle cx={variant % 2 === 0 ? 262 : 142} cy={48 + (seed % 3) * 6} r="5.5" className="cover-damma" />
     </svg>
   );
 }

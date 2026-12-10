@@ -11,7 +11,7 @@ export function ScriptLogo({ height = 36 }: { height?: number }) {
   return (
     <Svg width={width} height={height} viewBox={SCRIPT_LOGO.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {SCRIPT_LOGO.parts.map((part) => (
-        <Path key={part.id} d={part.fill} fill={SCRIPT_LOGO_COLORS[part.color].dark} />
+        <Path key={part.id} d={part.fill} fill={SCRIPT_LOGO_COLORS[part.color].light} />
       ))}
     </Svg>
   );

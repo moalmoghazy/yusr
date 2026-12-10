@@ -78,8 +78,8 @@ const originalThemeAttr = document.documentElement.getAttribute('data-theme');
 export function PrototypeProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => (storage.get('locale') === 'en' ? 'en' : 'ar'));
   const [colorMode, setColorModeState] = useState<ColorMode>(() => {
-    const saved = storage.get('colorMode');
-    return saved === 'light' || saved === 'dark' ? saved : 'auto';
+    const saved = storage.get('colorScheme');
+    return saved === 'light' || saved === 'dark' ? saved : 'light'; // light first, like the website and the app (2026-12-10)
   });
   const [theme, setTheme] = useState<Theme>(defaultTheme);
   const [surface, setSurfaceState] = useState<Surface>(initialSurface);
@@ -104,7 +104,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     } else {
       root.setAttribute('data-theme', colorMode);
     }
-    storage.set('colorMode', colorMode);
+    storage.set('colorScheme', colorMode);
   }, [colorMode]);
 
   useEffect(() => {
