@@ -13,8 +13,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppSplash, SPLASH_BACKGROUND } from '@/components/AppSplash';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 
@@ -34,25 +36,29 @@ export default function RootLayout() {
     IBMPlexMono_400Regular,
   });
   // A font that fails to load falls back to the system font rather than blocking the app.
-  if (!fontsLoaded && !fontError) return null;
+  const ready = fontsLoaded || Boolean(fontError);
+  // The opening screen (logo writing itself on the dark background) covers the app until it is ready.
+  const [splash, setSplash] = useState(true);
+  const hideSplash = useCallback(() => setSplash(false), []);
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <I18nProvider>
-          <Navigator />
-        </I18nProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <View style={{ flex: 1, backgroundColor: SPLASH_BACKGROUND }}>
+      {ready && (
+        <SafeAreaProvider>
+          <ThemeProvider>
+            <I18nProvider>
+              <Navigator />
+            </I18nProvider>
+          </ThemeProvider>
+        </SafeAreaProvider>
+      )}
+      {splash && <AppSplash ready={ready} onDone={hideSplash} />}
+    </View>
   );
 }
 
 function Navigator() {
   const theme = useTheme();
   const { t } = useI18n();
-  // The language (and so the layout direction) is known by now: reveal the first frame.
-  useEffect(() => {
-    SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
   const navigationTheme = useMemo<NavigationThemeValue>(
     () => ({
       dark: theme.scheme === 'dark',

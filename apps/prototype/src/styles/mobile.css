@@ -1362,3 +1362,18 @@
 .m-receipt-row strong {
   text-align: start;
 }
+
+/* The opening screen (AppSplash): the dark scheme's background, the logo writing itself, then a fade. */
+.m-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 46%, #0d2a2d 0, #071719 62%);
+  transition: opacity 0.45s ease;
+}
+.m-splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}

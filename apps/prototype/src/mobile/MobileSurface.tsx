@@ -8,14 +8,14 @@ import {
   type CaseSummary,
   type CreateDonationResponse,
 } from '@yusr/core';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
 import { useL, useT } from '../app/i18n';
 import { useGiveAnonymously } from '../app/give-anonymously';
 import { usePrototype } from '../app/prefs';
-import { ScriptMark } from '../ui/brand';
+import { ScriptMark, WRITING_MS } from '../ui/brand';
 import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
 import { Icon, type IconName } from '../ui/icons';
 import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
@@ -94,6 +94,7 @@ function MobileApp() {
 
   return (
     <div className="m-app">
+      <AppSplash />
       <StatusBar />
       <div className={cx('m-body', !top && 'has-tabbar')}>
         {top?.kind === 'case' && (
@@ -234,6 +235,32 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
     </div>
   );
 }
+
+/**
+ * The app's opening screen while it loads: the logo writes itself on the dark background, as in the website's
+ * header, then the screen fades into the app. The real app shows the same over its native splash (same colour).
+ */
+function AppSplash() {
+  const { t } = useT();
+  const { reducedMotion } = usePrototype();
+  const [phase, setPhase] = useState<'writing' | 'leaving' | 'gone'>('writing');
+  useEffect(() => {
+    const hold = reducedMotion ? 900 : SPLASH_DELAY_MS + WRITING_MS + 550;
+    const leave = window.setTimeout(() => setPhase('leaving'), hold);
+    const gone = window.setTimeout(() => setPhase('gone'), hold + 450);
+    return () => {
+      window.clearTimeout(leave);
+      window.clearTimeout(gone);
+    };
+  }, [reducedMotion]);
+  if (phase === 'gone') return null;
+  return (
+    <div className={cx('m-splash', phase === 'leaving' && 'is-leaving')} role="img" aria-label={t('common.appName')}>
+      <ScriptMark height={84} writing={!reducedMotion} delayMs={SPLASH_DELAY_MS} />
+    </div>
+  );
+}
+const SPLASH_DELAY_MS = 250;
 
 /** The site the share link opens (the public demo while Yusr is pre-launch). */
 const SHARE_URL = 'https://yusr-eg.vercel.app';
