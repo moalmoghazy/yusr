@@ -132,7 +132,10 @@ export function themeFromBrandColors(input: BrandColorInput, base: Theme = defau
 
 /** Ready-made alternatives that show how far a two-color swap goes. */
 export const presets = {
-  khatt: defaultTheme,
+  /** The logo's turquoise and the ḍamma's gold, light first (2026-12-10). */
+  fayrouz: defaultTheme,
+  /** The green and orange the «خطّ اليُسر» file came in, 2026-11-15 to 2026-12-10. */
+  khatt: themeFromBrandColors({ name: 'khatt', primary: '#1F7A43', highlight: '#F9A72B' }),
   /** «فيروز ورمل», 2026-11-06 to 2026-11-15 (the logo's green and orange replaced it). */
   turquoise: themeFromBrandColors({ name: 'turquoise', primary: '#00707A', highlight: '#D9A441' }),
   /** The brand before November 2026 («فيروز ورمل» replaced it). */

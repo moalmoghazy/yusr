@@ -5,8 +5,39 @@
 
 export type Scale = Readonly<Record<50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950, string>>;
 
-/** «أخضر النماء»: the green of the «خطّ اليُسر» logo (#40BB6A at 400), the brand from 2026-11-15. Text and filled
- * buttons use 600–700, which read on white; 400 is the logo and the brush strokes. */
+/** «فيروز يُسر»: the brand from 2026-12-10, the turquoise of the «خطّ اليُسر» word (#3DB1B9 at 400). Text and
+ * filled buttons use 600–700, which read on white; 400 is the logo and the brush strokes. */
+export const turquoise: Scale = {
+  50: '#EEF9FA',
+  100: '#D5F0F2',
+  200: '#AAE0E4',
+  300: '#74CBD1',
+  400: '#3DB1B9',
+  500: '#2A969E',
+  600: '#1B767D',
+  700: '#18696F',
+  800: '#155B60',
+  900: '#124A4E',
+  950: '#082B2E',
+};
+
+/** «ذهب الضمّة»: the logo's ḍamma (#F6CC72 at 400). Highlights and milestones, with dark text on it. */
+export const honey: Scale = {
+  50: '#FEFAF0',
+  100: '#FDF3DA',
+  200: '#FBE6B6',
+  300: '#F9D990',
+  400: '#F6CC72',
+  500: '#E8B24E',
+  600: '#B9801F',
+  700: '#94631A',
+  800: '#7A5016',
+  900: '#634115',
+  950: '#3A2508',
+};
+
+/** «أخضر النماء»: the green the «خطّ اليُسر» file came in (#40BB6A at 400), the brand 2026-11-15 to 2026-12-10
+ * (kept as the `khatt` preset). */
 export const green: Scale = {
   50: '#EEF9F2',
   100: '#D5F1DF',
@@ -21,7 +52,7 @@ export const green: Scale = {
   950: '#0A2817',
 };
 
-/** «برتقالي العطاء»: the logo's ḍamma (#F9A72B at 400). Highlights and milestones, with dark text on it. */
+/** «برتقالي العطاء»: the file's ḍamma (#F9A72B at 400), beside the green 2026-11-15 to 2026-12-10. */
 export const orange: Scale = {
   50: '#FFF7EA',
   100: '#FEEBC9',
@@ -139,4 +170,4 @@ export const sky: Scale = {
   950: '#112743',
 };
 
-export const palette = { teal, gold, clay, slate, neutral, rose, sky } as const;
+export const palette = { turquoise, honey, green, orange, teal, gold, clay, slate, neutral, rose, sky } as const;

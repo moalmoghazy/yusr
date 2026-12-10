@@ -316,8 +316,9 @@ export const protoEn: Widen<typeof protoAr> = {
       },
       progressNote: 'Always rounded down: a case never shows 100% until it is actually funded.',
       presetNames: {
-        khatt: '«Hand of ease» green & orange',
-        turquoise: 'Turquoise & sand (previous)',
+        fayrouz: '«Hand of ease» turquoise & gold',
+        khatt: 'Green & orange (previous)',
+        turquoise: 'Turquoise & sand (earlier)',
         emerald: 'Emerald (earlier)',
         nile: 'Nile',
         olive: 'Olive',

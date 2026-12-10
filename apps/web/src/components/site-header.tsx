@@ -9,7 +9,7 @@ import { WritingLogo } from './writing-logo';
 
 /**
  * `donor`: the signed-in donor's name, or null; the account link reads «عطائي» or «تسجيل الدخول».
- * No light/dark switch: the website is dark only (2026-11-17).
+ * No light/dark switch: the website is light only (2026-12-10).
  */
 export function SiteHeader({ locale, donor }: { locale: Locale; donor: { name: string } | null }) {
   const { t } = textFor(locale);

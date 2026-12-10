@@ -9,9 +9,11 @@ import {
   displayStack,
   gold,
   green,
+  honey,
   orange,
   presets,
   teal,
+  turquoise,
   themeFromBrandColors,
   withDisplayFace,
   type DisplayFace,
@@ -29,8 +31,9 @@ import { Icon } from '../ui/icons';
 import { DocSectionHead } from '../ui/page-nav';
 import { Badge, Button, cx } from '../ui/primitives';
 
-/** The two colors each preset was derived from («خطّ اليُسر» green and orange is the hand-tuned default). */
+/** The two colors each preset was derived from (the logo's turquoise and gold is the hand-tuned default). */
 const PRESET_SOURCE: Readonly<Record<PresetName, { primary: string; highlight: string }>> = {
+  fayrouz: { primary: turquoise[600], highlight: honey[400] },
   khatt: { primary: green[600], highlight: orange[400] },
   turquoise: { primary: teal[600], highlight: gold[400] },
   emerald: { primary: '#13725F', highlight: '#E0A42F' },
@@ -67,7 +70,7 @@ type Mode = PresetName | 'custom';
 let remembered = { primary: '#1B5E8C', highlight: '#D9A441', radius: 1 };
 
 function modeOf(theme: Theme): Mode {
-  if (theme === defaultTheme) return 'khatt';
+  if (theme === defaultTheme) return 'fayrouz';
   return (PRESET_NAMES as string[]).includes(theme.name) ? (theme.name as PresetName) : 'custom';
 }
 

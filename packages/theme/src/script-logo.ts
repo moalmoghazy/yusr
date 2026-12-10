@@ -5,18 +5,18 @@
  * dots, then the س, then the long ر, and the ḍamma last. Coordinates are the file's, moved to the origin.
  */
 
-/** The logo's own colours, exactly as drawn (YUSR LOGO.ai): the brand from 2026-11-15. */
-export const SCRIPT_LOGO_BRAND = { ink: '#40BB6A', accent: '#F9A72B' } as const;
+/** The logo's colours from 2026-12-10: turquoise word, gold ḍamma (the file came in green #40BB6A and orange #F9A72B). */
+export const SCRIPT_LOGO_BRAND = { ink: '#3DB1B9', accent: '#F6CC72' } as const;
 
 /**
  * The logo's colours for each surface: `css` is what the web reads (`--logo-ink` / `--logo-accent`, generated
- * by css.ts), `light` and `dark` the values for anything static. The logo keeps its own green and orange on
+ * by css.ts), `light` and `dark` the values for anything static. The logo keeps its turquoise and gold on
  * both backgrounds.
  */
 export const SCRIPT_LOGO_COLORS = {
-  /** «أخضر النماء»: the word. */
+  /** «فيروز يُسر»: the word. */
   ink: { css: `var(--logo-ink, ${SCRIPT_LOGO_BRAND.ink})`, light: SCRIPT_LOGO_BRAND.ink, dark: SCRIPT_LOGO_BRAND.ink },
-  /** «برتقالي العطاء»: the ḍamma. */
+  /** «ذهب الضمّة»: the ḍamma. */
   accent: { css: `var(--logo-accent, ${SCRIPT_LOGO_BRAND.accent})`, light: SCRIPT_LOGO_BRAND.accent, dark: SCRIPT_LOGO_BRAND.accent },
 } as const;
 

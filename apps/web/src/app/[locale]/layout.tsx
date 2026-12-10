@@ -47,17 +47,17 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
   };
 }
 
-// The website is dark only (2026-11-17): one look for everyone, whatever the device prefers.
+// The website is light only (2026-12-10; dark only from 2026-11-17): one look for everyone, whatever the device prefers.
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: defaultTheme.colors.dark.background,
+  colorScheme: 'light',
+  themeColor: defaultTheme.colors.light.background,
 };
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: LocaleParams }) {
   const locale = await pageLocale(params);
   const { t } = textFor(locale);
   return (
-    <html lang={locale} dir={dirOf(locale)} data-theme="dark" className={cn(sans.variable, logo.variable, mono.variable, 'dark')} suppressHydrationWarning>
+    <html lang={locale} dir={dirOf(locale)} data-theme="light" className={cn(sans.variable, logo.variable, mono.variable, 'light')} suppressHydrationWarning>
       <body className="min-h-dvh">
         <a
           href="#main"
