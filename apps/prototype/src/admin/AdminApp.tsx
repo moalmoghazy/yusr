@@ -1,4 +1,4 @@
-import type { Permission } from '@yusr/core';
+import { canSeeSentMessages, type Permission } from '@yusr/core';
 import { I18nProvider } from '@yusr/i18n/react';
 import { useEffect } from 'react';
 import { PERSONAS } from '../app/backend';
@@ -15,16 +15,34 @@ import { FinanceSection } from './Finance';
 import { OverviewSection } from './Overview';
 import { CrmSection, TeamSection } from './People';
 import { VerificationSection } from './Verification';
+import { HubPage } from '../hub/HubPage';
+import type { HubPageKey } from '../hub/pages';
 
-const SECTIONS: ReadonlyArray<{ key: AdminSection; icon: IconName; permission: Permission }> = [
-  { key: 'overview', icon: 'grid', permission: 'cases:read' },
-  { key: 'cases', icon: 'kanban', permission: 'cases:read' },
-  { key: 'verification', icon: 'clipboard-check', permission: 'cases:read' },
-  { key: 'finance', icon: 'banknote', permission: 'finance:read' },
-  { key: 'crm', icon: 'users', permission: 'crm:read' },
-  { key: 'team', icon: 'shield', permission: 'team:manage' },
-  { key: 'audit', icon: 'history', permission: 'audit:read' },
+/** Same order and permissions as apps/admin's navigation; the hub's own pages render the newer sections. */
+const SECTIONS: ReadonlyArray<{ key: AdminSection; icon: IconName; anyOf: readonly Permission[] }> = [
+  { key: 'overview', icon: 'grid', anyOf: ['cases:read'] },
+  { key: 'cases', icon: 'kanban', anyOf: ['cases:read'] },
+  { key: 'verification', icon: 'clipboard-check', anyOf: ['cases:read'] },
+  { key: 'followups', icon: 'eye', anyOf: ['cases:read'] },
+  { key: 'stories', icon: 'book-open', anyOf: ['cases:read'] },
+  { key: 'documentRequests', icon: 'file-text', anyOf: ['documents:share'] },
+  { key: 'finance', icon: 'banknote', anyOf: ['finance:read'] },
+  { key: 'crm', icon: 'users', anyOf: ['crm:read'] },
+  { key: 'partners', icon: 'hand-heart', anyOf: ['partners:manage'] },
+  { key: 'showcase', icon: 'layers', anyOf: ['partners:manage'] },
+  { key: 'oversight', icon: 'shield-check', anyOf: ['oversight:review'] },
+  { key: 'team', icon: 'shield', anyOf: ['team:manage'] },
+  { key: 'audit', icon: 'history', anyOf: ['audit:read'] },
 ];
+const HUB_PAGE_SECTIONS: ReadonlySet<AdminSection> = new Set<HubPageKey>([
+  'followups',
+  'stories',
+  'documentRequests',
+  'partners',
+  'showcase',
+  'oversight',
+  'messages',
+]);
 
 /** The control hub uses Latin digits for dense data tables; the donor apps use Arabic-Indic. */
 export function AdminApp() {
@@ -45,14 +63,21 @@ function AdminShell() {
     transfers: read.donations({ status: 'awaiting_transfer' }).length,
     tasks: read.tasks().filter((task) => task.status !== 'completed').length,
   }));
-  const visible = SECTIONS.filter((section) => can(section.permission));
+  const allowedTo = (section: (typeof SECTIONS)[number]) => section.anyOf.some((permission) => can(permission));
+  const sentMessages = canSeeSentMessages(persona.roles);
+  const visible = [
+    ...SECTIONS.filter(allowedTo),
+    ...(sentMessages ? [{ key: 'messages' as const, icon: 'send' as const, anyOf: [] as readonly Permission[] }] : []),
+  ];
   const allowed = visible.some((section) => section.key === admin.section);
 
+  const fallback = visible[0]?.key;
   useEffect(() => {
-    if (!allowed && visible[0]) goAdmin({ section: visible[0].key });
-  }, [allowed, visible, goAdmin]);
+    if (!allowed && fallback) goAdmin({ section: fallback });
+  }, [allowed, fallback, goAdmin]);
 
   const badge: Partial<Record<AdminSection, number>> = { cases: counts.review, finance: counts.transfers, verification: counts.tasks };
+  const sectionLabel = (key: AdminSection) => (key === 'messages' ? t('admin.messages.nav') : t(`admin.nav.${key}`));
   const personaName = locale === 'ar' ? persona.name : persona.nameEn;
 
   return (
@@ -73,14 +98,14 @@ function AdminShell() {
               onClick={() => goAdmin({ section: section.key })}
             >
               <Icon name={section.icon} size={18} />
-              <span>{t(`admin.nav.${section.key}`)}</span>
+              <span>{sectionLabel(section.key)}</span>
               {badge[section.key] ? <span className="nav-badge">{badge[section.key]}</span> : null}
             </button>
           ))}
-          {SECTIONS.filter((section) => !can(section.permission)).map((section) => (
+          {SECTIONS.filter((section) => !allowedTo(section)).map((section) => (
             <span key={section.key} className="admin-nav-item is-locked" title={t('admin.noAccess')}>
               <Icon name="lock" size={16} />
-              <span>{t(`admin.nav.${section.key}`)}</span>
+              <span>{sectionLabel(section.key)}</span>
             </span>
           ))}
         </nav>
@@ -104,7 +129,7 @@ function AdminShell() {
         <header className="admin-top">
           <div>
             <p className="admin-crumb">{t('admin.title')}</p>
-            <h1>{t(`admin.nav.${admin.section}`)}</h1>
+            {HUB_PAGE_SECTIONS.has(admin.section) ? null : <h1>{sectionLabel(admin.section)}</h1>}
           </div>
           <div className="admin-top-right">
             <span className="viewing-as">
@@ -112,11 +137,13 @@ function AdminShell() {
             </span>
           </div>
         </header>
-        <div className="admin-content" key={`${admin.section}:${persona.id}`}>
+        <div className="admin-content" key={`${admin.section}:${persona.id}:${JSON.stringify(admin.query ?? {})}`}>
           {!allowed ? (
             <p className="notice notice-warning">
               <Icon name="lock" size={16} /> {t('admin.noAccess')}
             </p>
+          ) : HUB_PAGE_SECTIONS.has(admin.section) ? (
+            <HubPage page={admin.section as HubPageKey} {...(admin.query ? { query: admin.query } : {})} />
           ) : admin.section === 'overview' ? (
             <OverviewSection />
           ) : admin.section === 'cases' ? (

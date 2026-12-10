@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tailwindCss } from './tailwind.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -25,6 +26,35 @@ const rawPlugin = {
       contents: existsSync(args.path) ? await readFile(args.path, 'utf8') : `// ${args.path} not found`,
       loader: 'text',
     }));
+  },
+};
+
+// The control hub's newer sections are apps/admin's own pages (src/hub/pages.js). Their server-only
+// helpers and Next.js modules resolve to browser stand-ins in src/hub/shims; other `@/…` to apps/admin/src.
+const shims = join(root, 'src/hub/shims');
+const adminSrc = join(root, '../admin/src');
+const HUB_SHIMS = {
+  '@/lib/session': 'session.ts',
+  '@/lib/i18n': 'i18n.ts',
+  '@/lib/form': 'form.ts',
+  '@/lib/env': 'env.ts',
+  '@/lib/website': 'website.ts',
+  'next/link': 'next-link.tsx',
+  'next/navigation': 'next-navigation.ts',
+  'next/cache': 'next-cache.ts',
+  'next/headers': 'next-headers.ts',
+  'server-only': 'server-only.ts',
+};
+const hubPlugin = {
+  name: 'hub-pages',
+  setup(build) {
+    build.onResolve({ filter: /^(@\/|next\/|server-only$)/ }, async (args) => {
+      const shim = HUB_SHIMS[args.path];
+      if (shim) return { path: join(shims, shim) };
+      if (!args.path.startsWith('@/')) return undefined;
+      const resolved = await build.resolve(`./${args.path.slice(2)}`, { kind: args.kind, resolveDir: adminSrc });
+      return resolved.errors.length ? { errors: resolved.errors } : { path: resolved.path };
+    });
   },
 };
 
@@ -44,14 +74,14 @@ const result = await esbuild.build({
   // Images are inlined as data: URLs so the prototype stays one self-contained file.
   loader: { '.svg': 'text', '.webp': 'dataurl', '.png': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"production"' },
-  plugins: [rawPlugin],
+  plugins: [rawPlugin, hubPlugin],
   legalComments: 'none',
   metafile: true,
   logLevel: 'warning',
 });
 
 const js = result.outputFiles.find((file) => file.path.endsWith('.js'))?.text ?? '';
-const css = result.outputFiles.find((file) => file.path.endsWith('.css'))?.text ?? '';
+const css = (result.outputFiles.find((file) => file.path.endsWith('.css'))?.text ?? '') + (await tailwindCss());
 
 // Design tokens (light, dark, system) straight from @yusr/theme so first paint is themed.
 const { cssText, defaultTheme } = await import('../../../packages/theme/src/index.ts').catch(

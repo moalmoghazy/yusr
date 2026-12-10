@@ -20,11 +20,27 @@ export interface WebRoute {
   category?: string;
 }
 
-export type AdminSection = 'overview' | 'cases' | 'verification' | 'finance' | 'crm' | 'team' | 'audit';
+export type AdminSection =
+  | 'overview'
+  | 'cases'
+  | 'verification'
+  | 'followups'
+  | 'stories'
+  | 'documentRequests'
+  | 'finance'
+  | 'crm'
+  | 'partners'
+  | 'showcase'
+  | 'oversight'
+  | 'team'
+  | 'audit'
+  | 'messages';
 export interface AdminRoute {
   section: AdminSection;
   caseId?: string;
   financeTab?: string;
+  /** Query of a page shared with apps/admin (e.g. «المتابعة» filtered by state). */
+  query?: Record<string, string>;
 }
 
 interface PrototypeState {

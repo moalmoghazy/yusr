@@ -242,6 +242,9 @@ importers:
       '@yusr/theme':
         specifier: workspace:*
         version: link:../../packages/theme
+      '@yusr/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       react:
         specifier: 19.1.0
         version: 19.1.0
@@ -249,6 +252,12 @@ importers:
         specifier: 19.1.0
         version: 19.1.0(react@19.1.0)
     devDependencies:
+      '@tailwindcss/node':
+        specifier: ^4.1.14
+        version: 4.3.3
+      '@tailwindcss/oxide':
+        specifier: ^4.1.14
+        version: 4.3.3
       '@types/react':
         specifier: ~19.1.10
         version: 19.1.17
@@ -261,6 +270,9 @@ importers:
       esbuild:
         specifier: ^0.25.10
         version: 0.25.12
+      tailwindcss:
+        specifier: ^4.1.14
+        version: 4.3.3
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
