@@ -90,6 +90,8 @@ export const protoAr = {
         copy: 'نسخ',
       },
       shareClose: 'إغلاق',
+      giveAnonymously: 'تبرّع باسم «فاعل خير»',
+      giveAnonymouslyHint: 'يُخفى اسمك في كل تبرعاتك ويظهر «فاعل خير» للجميع، ويبقى الإيصال باسمك. ويمكنك تغييره في أي تبرع.',
       donateSheetTitle: 'تبرّع',
       payWith: 'ادفع باستخدام',
       done: 'تم',

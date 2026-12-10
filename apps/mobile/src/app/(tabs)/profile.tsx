@@ -4,7 +4,7 @@ import type { IconName } from '@yusr/ui/icons';
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,7 @@ import { SupervisionBadge } from '@/components/SupervisionBadge';
 import { Text } from '@/components/Text';
 import { WEB_URL } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { useGiveAnonymously } from '@/lib/preferences';
 import { useTheme } from '@/lib/theme';
 
 const LANGUAGES: ReadonlyArray<{ locale: Locale; label: string }> = [
@@ -27,6 +28,7 @@ export default function Profile() {
   const tabBarInset = useTabBarInset();
   const { locale, t, setLocale } = useI18n();
   const version = Constants.expoConfig?.version ?? '0.0.0';
+  const [anonymous, setAnonymous] = useGiveAnonymously();
   const open = (path: string) => void WebBrowser.openBrowserAsync(`${WEB_URL}/${locale}${path}`);
 
   return (
@@ -58,6 +60,22 @@ export default function Profile() {
               </Pressable>
             );
           })}
+        </View>
+      </Group>
+
+      <Group title={t('mobile.donating')} note={t('mobile.giveAnonymouslyHint')}>
+        <View style={[styles.item, { gap: 12 }]}>
+          <Icon name="user" size={20} color={theme.colors.primary} />
+          <Text weight="medium" style={{ flex: 1 }}>
+            {t('mobile.giveAnonymously')}
+          </Text>
+          <Switch
+            value={anonymous}
+            onValueChange={setAnonymous}
+            accessibilityLabel={t('mobile.giveAnonymously')}
+            trackColor={{ true: theme.colors.primary, false: theme.colors.muted }}
+            thumbColor="#FFFFFF"
+          />
         </View>
       </Group>
 

@@ -1729,6 +1729,10 @@ export const en: Messages = {
     website: 'Website',
     submitHint: 'Know a family who needs support? Submit their case on the website and our verification team will reach out.',
     version: 'Version {version}',
+    donating: 'Giving',
+    giveAnonymously: 'Give as «a well-wisher»',
+    giveAnonymouslyHint:
+      'Your name is hidden on all your donations and everyone sees «a well-wisher»; your receipt keeps your name. You can change it on any donation.',
     offline: 'Couldn’t connect. Check your internet and try again.',
   },
 };

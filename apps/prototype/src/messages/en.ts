@@ -89,6 +89,9 @@ export const protoEn: Widen<typeof protoAr> = {
         copy: 'Copy',
       },
       shareClose: 'Close',
+      giveAnonymously: 'Give as «a well-wisher»',
+      giveAnonymouslyHint:
+        'Your name is hidden on all your donations and everyone sees «a well-wisher»; your receipt keeps your name. You can change it on any donation.',
       donateSheetTitle: 'Donate',
       payWith: 'Pay with',
       done: 'Done',

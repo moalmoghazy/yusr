@@ -15,6 +15,7 @@ import {
 import { CURRENT_DONOR } from '@yusr/sdk/mock';
 import { useEffect, useMemo, useState } from 'react';
 import { backend } from '../app/backend';
+import { giveAnonymously } from '../app/give-anonymously';
 
 export interface DonationDraftOptions {
   presetMinor?: number;
@@ -32,7 +33,7 @@ export function useDonationDraft(item: CaseSummary, options: DonationDraftOption
   const [amountInput, setAmountInput] = useState<string>(() => (options.presetMinor ? digits(options.presetMinor / 100) : defaultAmount(item.currency)));
   const [type, setType] = useState<DonationType>(item.zakatEligible ? 'zakat' : 'sadaqah');
   const [coverFees, setCoverFees] = useState(false);
-  const [anonymous, setAnonymous] = useState(false);
+  const [anonymous, setAnonymous] = useState(giveAnonymously);
   const [dedication, setDedication] = useState('');
   const [guest, setGuest] = useState(false);
   const [guestName, setGuestName] = useState('');

@@ -21,12 +21,13 @@ import type { IconName } from '@yusr/ui/icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, RETURN_URL } from '@/lib/api';
 import { runCheckout, type OfflineAction } from '@/lib/checkout';
 import { useI18n } from '@/lib/i18n';
+import { giveAnonymously } from '@/lib/preferences';
 import { saveReceipt } from '@/lib/receipts';
 import { useTheme } from '@/lib/theme';
 import { Button } from './Button';
@@ -79,6 +80,14 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
   const [method, setMethod] = useState<PaymentMethod>(methods[0]!);
   const [coverFees, setCoverFees] = useState(true);
   const [anonymous, setAnonymous] = useState(false);
+  // Starts from «حسابي ← تبرّع باسم فاعل خير»; still changeable for this donation.
+  useEffect(() => {
+    let alive = true;
+    void giveAnonymously().then((on) => alive && on && setAnonymous(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [name, setName] = useState('');
   // «اختر طريقة التواصل المفضلة»: one field, a WhatsApp number (Egypt by default) or an email.
   const [contactChannel, setContactChannel] = useState<ContactChannel>('whatsapp');

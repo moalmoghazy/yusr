@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
 import { useL, useT } from '../app/i18n';
+import { useGiveAnonymously } from '../app/give-anonymously';
 import { usePrototype } from '../app/prefs';
 import { ScriptMark } from '../ui/brand';
 import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
@@ -676,6 +677,7 @@ function ProfileScreen() {
   const l = useL();
   const { locale, setLocale, colorMode, setColorMode } = usePrototype();
   const [push, setPush] = useState(true);
+  const [anonymous, setAnonymous] = useGiveAnonymously();
   const dark = colorMode === 'dark' || (colorMode === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
   return (
     <div className="m-screen">
@@ -708,6 +710,10 @@ function ProfileScreen() {
         <div className="m-setting">
           <Switch checked={push} onChange={setPush} label={t('mobile.notifications')} />
         </div>
+        <div className="m-setting">
+          <Switch checked={anonymous} onChange={setAnonymous} label={t('proto.mobile.giveAnonymously')} />
+        </div>
+        <p className="m-hint">{t('proto.mobile.giveAnonymouslyHint')}</p>
         <button type="button" className="m-setting m-link">
           <span>
             <Icon name="message" size={18} /> {t('mobile.support')}
@@ -718,7 +724,7 @@ function ProfileScreen() {
           <span>
             <Icon name="info" size={18} /> {t('proto.mobile.version')}
           </span>
-          <span className="mono muted">1.0.0 · Expo SDK 54</span>
+          <span className="mono muted">1.0.0</span>
         </div>
       </div>
     </div>
