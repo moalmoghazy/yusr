@@ -9,6 +9,7 @@ import { usePrototype } from '../app/prefs';
 import { ScriptMark } from '../ui/brand';
 import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
 import { Icon, type IconName } from '../ui/icons';
+import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
 import { METHOD_ICON, useDonationDraft } from '../web/donation';
 
@@ -628,13 +629,29 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
   const now = useNow();
   const mine = useRead((read) => read.myDonations());
   const notifications = useRead((read) => read.myNotifications().slice(0, 3));
+  const [receipt, setReceipt] = useState<ReceiptCardData | null>(null);
   return (
     <div className="m-screen">
       <h1 className="m-title">{t('mobile.tabs.donations')}</h1>
+      {receipt && <ReceiptCelebration key={receipt.receiptNumber} receipt={receipt} onClose={() => setReceipt(null)} />}
       {notifications.length > 0 && (
         <div className="m-notes">
           {notifications.map((notification) => (
-            <button key={notification.id} type="button" className={cx('m-note', `m-note-${notification.kind}`)} onClick={() => onOpen(notification.caseSlug)}>
+            <button
+              key={notification.id}
+              type="button"
+              className={cx('m-note', `m-note-${notification.kind}`)}
+              onClick={() =>
+                notification.kind === 'receipt' && notification.receiptNumber
+                  ? setReceipt({
+                      receiptNumber: notification.receiptNumber,
+                      caseTitle: notification.caseTitle,
+                      amountMinor: notification.amountMinor,
+                      currency: notification.currency,
+                    })
+                  : onOpen(notification.caseSlug)
+              }
+            >
               <Icon name={notification.kind === 'receipt' ? 'receipt' : notification.kind === 'funded' ? 'gift' : 'landmark'} size={17} />
               <span>
                 {notification.kind === 'funded'

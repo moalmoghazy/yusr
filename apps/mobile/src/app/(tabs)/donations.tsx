@@ -1,9 +1,10 @@
 import type { DonationReceipt } from '@yusr/core';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '@/components/GlassTabBar';
+import { ReceiptCelebration } from '@/components/ReceiptCard';
 import { Icon } from '@/components/Icon';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { Text } from '@/components/Text';
@@ -17,6 +18,7 @@ import { useQuery } from '@/lib/use-query';
 interface Row {
   receipt: DonationReceipt;
   token: string;
+  donorName: string | null;
 }
 
 /**
@@ -31,8 +33,14 @@ export default function Donations() {
   const query = useQuery<Row[]>(`donations:${locale}`, async () => {
     const saved = await savedReceipts();
     const results = await Promise.allSettled(saved.map((entry) => api(locale).getDonation(entry.donationId, entry.receiptToken)));
-    return results.flatMap((result, index) => (result.status === 'fulfilled' ? [{ receipt: result.value, token: saved[index]!.receiptToken }] : []));
+    return results.flatMap((result, index) =>
+      result.status === 'fulfilled' ? [{ receipt: result.value, token: saved[index]!.receiptToken, donorName: saved[index]!.donorName ?? null }] : [],
+    );
   });
+
+  // A paid donation opens the thank-you card first («إيصال تبرعك رقم …»); others go straight to the receipt.
+  const [celebrated, setCelebrated] = useState<Row | null>(null);
+  const openReceipt = (row: Row) => router.push({ pathname: '/receipt', params: { donation: row.receipt.id, token: row.token } });
 
   // Coming back to the tab (say, after donating) quietly picks up the new receipt and statuses.
   const firstFocus = useRef(true);
@@ -73,12 +81,13 @@ export default function Donations() {
           )
         }
         refreshControl={<RefreshControl refreshing={query.refreshing} onRefresh={query.refresh} tintColor={theme.colors.primary} />}
-        renderItem={({ item: { receipt, token } }) => {
+        renderItem={({ item: row }) => {
+          const { receipt } = row;
           const tone = statusColors(receipt.status, theme.colors);
           return (
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/receipt', params: { donation: receipt.id, token } })}
+              onPress={() => (receipt.status === 'succeeded' ? setCelebrated(row) : openReceipt(row))}
               style={({ pressed }) => [
                 styles.row,
                 { backgroundColor: theme.colors.card, borderColor: theme.colors.border, borderRadius: theme.radius.card, opacity: pressed ? 0.9 : 1 },
@@ -108,6 +117,16 @@ export default function Donations() {
               <Icon name="forward" size={18} color={theme.colors.mutedForeground} />
             </Pressable>
           );
+        }}
+      />
+      <ReceiptCelebration
+        receipt={celebrated?.receipt ?? null}
+        donorName={celebrated?.donorName ?? null}
+        onClose={() => setCelebrated(null)}
+        onDetails={() => {
+          const row = celebrated;
+          setCelebrated(null);
+          if (row) openReceipt(row);
         }}
       />
     </View>

@@ -1101,3 +1101,201 @@
     top: 16px;
   }
 }
+
+/* «إيصال تبرعك رقم …»: the floating thank-you card with confetti (ReceiptCard.tsx). */
+.m-receipt-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.m-receipt-pop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(4 14 16 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: m-fade-in 0.25s ease-out;
+}
+
+.m-receipt-pop-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  animation: m-receipt-pop-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.m-receipt-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 22px 24px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #123a3e, #081a1c);
+  color: #f4fbfb;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.m-receipt-card > * {
+  position: relative;
+}
+
+.m-receipt-card-glow {
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 220px;
+  background: radial-gradient(closest-side, rgb(61 177 185 / 0.38), transparent);
+  pointer-events: none;
+}
+
+.m-receipt-card-label {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: #9cc3c6;
+}
+
+.m-receipt-card-number {
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: #f6cc72;
+}
+
+.m-receipt-card-thanks {
+  margin: 10px 0 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.m-receipt-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #9cc3c6;
+}
+
+.m-receipt-card-meta b {
+  color: #f4fbfb;
+  font-size: 0.9rem;
+}
+
+.m-receipt-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+.m-receipt-save:disabled {
+  opacity: 0.75;
+}
+
+.m-receipt-close {
+  align-self: center;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  cursor: pointer;
+  padding: 4px 12px;
+}
+
+.m-receipt-error {
+  margin: 0;
+  color: #fff;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.m-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.m-confetti i {
+  position: absolute;
+  top: -24px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: m-confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
+  animation-fill-mode: forwards;
+}
+
+.m-confetti i.is-wide {
+  width: 13px;
+  height: 7px;
+}
+
+@keyframes m-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 760px, 0) rotate(var(--spin)) rotateY(720deg);
+  }
+}
+
+@keyframes m-receipt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes m-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-confetti {
+    display: none;
+  }
+  .m-receipt-pop-body,
+  .m-receipt-pop-overlay {
+    animation: none;
+  }
+}

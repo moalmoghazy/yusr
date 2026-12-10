@@ -11,6 +11,8 @@ export interface SavedReceipt {
   donationId: string;
   receiptToken: string;
   savedAt: string;
+  /** The name typed at checkout, kept on this device only for the thank-you card («شكرًا … على هذه المساهمة»). */
+  donorName?: string | null;
 }
 
 function isSavedReceipt(value: unknown): value is SavedReceipt {
@@ -29,8 +31,11 @@ export async function savedReceipts(): Promise<SavedReceipt[]> {
   }
 }
 
-export async function saveReceipt(donationId: string, receiptToken: string): Promise<void> {
-  const list = (await savedReceipts()).filter((entry) => entry.donationId !== donationId);
-  list.unshift({ donationId, receiptToken, savedAt: new Date().toISOString() });
+export async function saveReceipt(donationId: string, receiptToken: string, donorName?: string | null): Promise<void> {
+  const saved = await savedReceipts();
+  const previous = saved.find((entry) => entry.donationId === donationId);
+  const list = saved.filter((entry) => entry.donationId !== donationId);
+  const name = donorName?.trim() || previous?.donorName || null;
+  list.unshift({ donationId, receiptToken, savedAt: new Date().toISOString(), ...(name ? { donorName: name } : {}) });
   await AsyncStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX))).catch(() => undefined);
 }

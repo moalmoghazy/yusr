@@ -154,7 +154,7 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
         if (error instanceof ApiError && error.status < 500) setAttempt(null);
         throw error;
       }
-      await saveReceipt(created.donationId, created.receiptToken);
+      await saveReceipt(created.donationId, created.receiptToken, name);
       const outcome = await runCheckout(created, t('common.appName'));
       if (outcome.kind === 'canceled') return;
       if (outcome.kind === 'offline') {

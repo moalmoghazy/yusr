@@ -1733,6 +1733,18 @@ export const en: Messages = {
     giveAnonymously: 'Give as «a well-wisher»',
     giveAnonymouslyHint:
       'Your name is hidden on all your donations and everyone sees «a well-wisher»; your receipt keeps your name. You can change it on any donation.',
+    receiptCard: {
+      title: 'Donation receipt',
+      thanksName: 'Thank you, {name}, for this contribution',
+      thanks: 'Thank you for this contribution',
+      save: 'Save to Photos',
+      saving: 'Saving…',
+      saved: 'Card saved to Photos',
+      denied: 'Allow Yusr to add photos in your phone’s settings, then try again.',
+      failed: 'Couldn’t save the card. Try again.',
+      details: 'Receipt details',
+      close: 'Close',
+    },
     offline: 'Couldn’t connect. Check your internet and try again.',
   },
 };

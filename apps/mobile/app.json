@@ -67,6 +67,15 @@
         }
       ],
       [
+        "expo-media-library",
+        {
+          "photosPermission": "يحفظ يُسر بطاقة إيصال تبرعك في الصور. Yusr saves your donation receipt card to Photos.",
+          "savePhotosPermission": "يحفظ يُسر بطاقة إيصال تبرعك في الصور. Yusr saves your donation receipt card to Photos.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
+        }
+      ],
+      [
         "@stripe/stripe-react-native",
         {
           "merchantIdentifier": "merchant.org.yusr",
