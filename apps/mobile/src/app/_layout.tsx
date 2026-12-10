@@ -13,11 +13,12 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppSplash, SPLASH_BACKGROUND } from '@/components/AppSplash';
 import { I18nProvider, useI18n } from '@/lib/i18n';
+import { SessionProvider } from '@/lib/session';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -46,7 +47,9 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ThemeProvider>
             <I18nProvider>
-              <Navigator />
+              <SignedIn>
+                <Navigator />
+              </SignedIn>
             </I18nProvider>
           </ThemeProvider>
         </SafeAreaProvider>
@@ -54,6 +57,12 @@ export default function RootLayout() {
       {splash && <AppSplash ready={ready} onDone={hideSplash} />}
     </View>
   );
+}
+
+/** Who is signed in (read from the keychain at launch), in the app's language for the sign-in API. */
+function SignedIn({ children }: { children: ReactNode }) {
+  const { locale } = useI18n();
+  return <SessionProvider locale={locale}>{children}</SessionProvider>;
 }
 
 function Navigator() {
@@ -93,6 +102,7 @@ function Navigator() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="case/[slug]" options={{ title: '' }} />
         <Stack.Screen name="receipt" options={{ title: t('receipt.title'), presentation: 'modal' }} />
       </Stack>

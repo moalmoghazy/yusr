@@ -14,6 +14,7 @@ import { Text } from '@/components/Text';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { savedReceipts } from '@/lib/receipts';
+import { useSession } from '@/lib/session';
 import { statusColors } from '@/lib/status';
 import { useTheme } from '@/lib/theme';
 import { useQuery } from '@/lib/use-query';
@@ -99,6 +100,7 @@ export default function Donations() {
     }, []),
   );
 
+  const session = useSession();
   const [celebrated, setCelebrated] = useState<Row | null>(null);
   const openReceipt = (row: Row) => router.push({ pathname: '/receipt', params: { donation: row.receipt.id, token: row.token } });
   const openCase = (slug: string) => router.push({ pathname: '/case/[slug]', params: { slug } });
@@ -246,7 +248,7 @@ export default function Donations() {
       </ScrollView>
       <ReceiptCelebration
         receipt={celebrated?.receipt ?? null}
-        donorName={celebrated?.donorName ?? null}
+        donorName={celebrated?.donorName ?? session.user?.name ?? null}
         onClose={() => setCelebrated(null)}
         onDetails={() => {
           const row = celebrated;

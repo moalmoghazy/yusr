@@ -19,6 +19,8 @@ import { ScriptMark, WRITING_MS } from '../ui/brand';
 import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
 import { Icon, type IconName } from '../ui/icons';
 import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
+import { SignInScreen } from './SignIn';
+import { setProtoSession, useProtoSession } from '../app/proto-session';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
 import { METHOD_ICON, useDonationDraft } from '../web/donation';
 
@@ -77,6 +79,19 @@ type Screen =
   { kind: 'case'; slug: string } | { kind: 'success'; response: CreateDonationResponse; slug: string } | { kind: 'pending'; response: CreateDonationResponse };
 
 function MobileApp() {
+  const session = useProtoSession();
+  if (!session.phone && !session.skipped)
+    return (
+      <div className="m-app">
+        <AppSplash />
+        <StatusBar />
+        <SignInScreen />
+      </div>
+    );
+  return <SignedInApp />;
+}
+
+function SignedInApp() {
   const { t } = useT();
   const [tab, setTab] = useState<Tab>('home');
   const [stack, setStack] = useState<Screen[]>([]);
@@ -243,8 +258,11 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
 function AppSplash() {
   const { t } = useT();
   const { reducedMotion } = usePrototype();
-  const [phase, setPhase] = useState<'writing' | 'leaving' | 'gone'>('writing');
+  // Once per page load, like an app launch (signing in doesn't open it again).
+  const [phase, setPhase] = useState<'writing' | 'leaving' | 'gone'>(() => (splashShown ? 'gone' : 'writing'));
   useEffect(() => {
+    if (splashShown) return;
+    splashShown = true;
     const hold = reducedMotion ? 900 : SPLASH_DELAY_MS + WRITING_MS + 550;
     const leave = window.setTimeout(() => setPhase('leaving'), hold);
     const gone = window.setTimeout(() => setPhase('gone'), hold + 450);
@@ -261,6 +279,7 @@ function AppSplash() {
   );
 }
 const SPLASH_DELAY_MS = 250;
+let splashShown = false;
 
 /** The site the share link opens (the public demo while Yusr is pre-launch). */
 const SHARE_URL = 'https://yusr-eg.vercel.app';
@@ -866,14 +885,30 @@ function ProfileScreen() {
   const { locale, setLocale, colorMode, setColorMode } = usePrototype();
   const [push, setPush] = useState(true);
   const [anonymous, setAnonymous] = useGiveAnonymously();
+  const session = useProtoSession();
   const dark = colorMode === 'dark' || (colorMode === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
   return (
     <div className="m-screen">
-      <div className="m-profile">
-        <Avatar name={l(backend.currentDonor.name) ?? ''} size={64} tone={2} />
-        <strong>{l(backend.currentDonor.name)}</strong>
-        <span className="mono">{backend.currentDonor.email}</span>
-      </div>
+      {session.phone ? (
+        <div className="m-profile">
+          <Avatar name={session.name ?? l(backend.currentDonor.name) ?? ''} size={64} tone={2} />
+          <strong>{session.name ?? l(backend.currentDonor.name)}</strong>
+          <span className="mono" dir="ltr">
+            {session.phone}
+          </span>
+          <button type="button" className="m-profile-out" onClick={() => setProtoSession({ phone: null, name: null, skipped: false })}>
+            <Icon name="log-out" size={16} /> {t('account.signOut')}
+          </button>
+        </div>
+      ) : (
+        <div className="m-profile">
+          <Avatar name="?" size={64} tone={2} />
+          <span className="m-hint">{t('mobile.signIn.guestHint')}</span>
+          <button type="button" className="m-signin-btn" onClick={() => setProtoSession({ phone: null, name: null, skipped: false })}>
+            <Icon name="lock" size={17} /> {t('mobile.signIn.signIn')}
+          </button>
+        </div>
+      )}
       <div className="m-settings">
         <span className="m-label">{t('mobile.settings')}</span>
         <div className="m-setting">

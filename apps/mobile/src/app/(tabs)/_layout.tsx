@@ -1,8 +1,9 @@
 import type { IconName } from '@yusr/ui/icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { GlassTabBar } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
 import { useI18n } from '@/lib/i18n';
+import { useSession } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
 const TABS: ReadonlyArray<{ name: 'index' | 'explore' | 'donations' | 'profile'; icon: IconName }> = [
@@ -18,6 +19,9 @@ const ICONS = Object.fromEntries(TABS.map((tab) => [tab.name, tab.icon]));
 export default function TabsLayout() {
   const theme = useTheme();
   const { t } = useI18n();
+  const session = useSession();
+  // The way in: the sign-in screen opens by itself until the person signs in or chooses to look around first.
+  if (session.loaded && !session.user && !session.skipped) return <Redirect href="/sign-in" />;
   return (
     <Tabs
       tabBar={(props) => <GlassTabBar {...props} icons={ICONS} />}

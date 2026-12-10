@@ -1733,6 +1733,14 @@ export const en: Messages = {
     giveAnonymously: 'Give as «a well-wisher»',
     giveAnonymouslyHint:
       'Your name is hidden on all your donations and everyone sees «a well-wisher»; your receipt keeps your name. You can change it on any donation.',
+    signIn: {
+      title: 'Welcome to Yusr',
+      body: 'Sign in with your mobile number only: we send you a 6-digit code, no password. Your first sign-in creates your account.',
+      skip: 'Browse without signing in',
+      account: 'Your account',
+      signIn: 'Sign in',
+      guestHint: 'Sign in with your mobile number to follow your donations and receipts on any device.',
+    },
     donationsPage: {
       cases: 'Cases you helped ease',
       donatedAt: 'You gave {when}',

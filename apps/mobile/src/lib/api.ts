@@ -3,7 +3,7 @@ import { createHttpClient, type YusrClient } from '@yusr/sdk';
 import { brand } from '@yusr/theme';
 import Constants from 'expo-constants';
 
-const baseUrl = String(process.env.EXPO_PUBLIC_API_URL ?? Constants.expoConfig?.extra?.['apiUrl'] ?? 'http://localhost:4000/v1');
+export const API_URL = String(process.env.EXPO_PUBLIC_API_URL ?? Constants.expoConfig?.extra?.['apiUrl'] ?? 'http://localhost:4000/v1');
 
 const clients = new Map<Locale, YusrClient>();
 
@@ -11,7 +11,7 @@ const clients = new Map<Locale, YusrClient>();
 export function api(locale: Locale): YusrClient {
   let client = clients.get(locale);
   if (!client) {
-    client = createHttpClient({ baseUrl, locale, timeoutMs: 20_000 });
+    client = createHttpClient({ baseUrl: API_URL, locale, timeoutMs: 20_000 });
     clients.set(locale, client);
   }
   return client;

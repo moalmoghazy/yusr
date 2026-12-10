@@ -2,6 +2,7 @@ import type { Locale } from '@yusr/core';
 import { brand } from '@yusr/theme';
 import type { IconName } from '@yusr/ui/icons';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -14,6 +15,7 @@ import { Text } from '@/components/Text';
 import { WEB_URL } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useGiveAnonymously } from '@/lib/preferences';
+import { useSession } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
 const LANGUAGES: ReadonlyArray<{ locale: Locale; label: string }> = [
@@ -29,6 +31,7 @@ export default function Profile() {
   const { locale, t, setLocale } = useI18n();
   const version = Constants.expoConfig?.version ?? '0.0.0';
   const [anonymous, setAnonymous] = useGiveAnonymously();
+  const session = useSession();
   const open = (path: string) => void WebBrowser.openBrowserAsync(`${WEB_URL}/${locale}${path}`);
 
   return (
@@ -39,6 +42,27 @@ export default function Profile() {
       <Text variant="heading" accessibilityRole="header">
         {t('mobile.settings')}
       </Text>
+
+      <Group title={t('mobile.signIn.account')} note={session.user ? undefined : t('mobile.signIn.guestHint')}>
+        {session.user ? (
+          <>
+            <View style={[styles.item, { gap: 12 }]}>
+              <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                <Icon name="user" size={20} color={theme.colors.primarySoftForeground} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text weight="semibold">{session.user.name}</Text>
+                <Text variant="caption" muted style={{ writingDirection: 'ltr', textAlign: 'right' }}>
+                  {session.phone}
+                </Text>
+              </View>
+            </View>
+            <LinkRow icon="log-out" label={t('account.signOut')} onPress={() => void session.signOut()} divider />
+          </>
+        ) : (
+          <LinkRow icon="lock" label={t('mobile.signIn.signIn')} onPress={() => router.push('/sign-in')} />
+        )}
+      </Group>
 
       <Group title={t('mobile.language')} note={t('mobile.languageRestart')}>
         <View role="radiogroup" accessibilityLabel={t('mobile.language')}>
@@ -175,6 +199,7 @@ function LinkRow({ icon, label, onPress, divider }: { icon: IconName; label: str
 }
 
 const styles = StyleSheet.create({
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14 },
   cta: { gap: 8, padding: 18 },
   ctaButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, marginTop: 6 },

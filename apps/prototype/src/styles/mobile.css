@@ -1377,3 +1377,136 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* The way in (SignIn.tsx): the logo on the opening screen's dark background, the form on a sheet below. */
+.m-signin {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 18%, #0d2a2d 0, #071719 55%);
+}
+.m-signin-hero {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+  padding-top: 40px;
+}
+.m-signin-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 22px 28px;
+  border-radius: 28px 28px 0 0;
+  background: var(--background);
+}
+.m-signin-sheet h1 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+}
+.m-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.m-field input {
+  height: 50px;
+  padding-inline: 14px;
+  border: 1px solid var(--input, var(--border));
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.m-field input:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.m-field small {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.m-signin-code {
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: 1.3rem !important;
+}
+.m-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.m-signin-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.m-signin-demo {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+  font-size: 0.82rem;
+}
+.m-signin-demo bdi {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.m-signin-links {
+  display: flex;
+  justify-content: space-between;
+}
+.m-signin-links button,
+.m-signin-skip,
+.m-profile-out {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.m-signin-links button:disabled {
+  color: var(--muted-foreground);
+}
+.m-signin-skip {
+  align-self: center;
+  margin-top: auto;
+  color: var(--muted-foreground);
+}
+.m-signin-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+  font-size: 0.84rem;
+}
+.m-profile-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
