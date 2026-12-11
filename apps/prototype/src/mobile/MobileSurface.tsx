@@ -214,7 +214,7 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
           {urgent.map((item) => (
             <button key={item.id} type="button" className="m-urgent-card" onClick={() => onOpen(item.slug)}>
               <span className="m-urgent-cover">
-                <CaseCover category={item.category} seed={item.coverSeed} />
+                <CaseCover category={item.category} seed={item.coverSeed} centered />
                 <span className="m-urgent-chip">
                   <CountdownChip deadline={item.deadline} />
                 </span>
@@ -402,7 +402,7 @@ function CaseRow({ item, onOpen }: { item: CaseSummary; onOpen: (slug: string) =
   return (
     <button type="button" className="m-row" onClick={() => onOpen(item.slug)}>
       <span className="m-row-thumb">
-        <CaseCover category={item.category} seed={item.coverSeed} />
+        <CaseCover category={item.category} seed={item.coverSeed} centered />
       </span>
       <span className="m-row-body">
         <strong>{l(item.title)}</strong>
@@ -467,7 +467,7 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
   return (
     <div className="m-screen m-case">
       <div className="m-case-cover">
-        <CaseCover category={item.category} seed={item.coverSeed} />
+        <CaseCover category={item.category} seed={item.coverSeed} centered />
         <button type="button" className="m-back" onClick={onBack} aria-label={t('common.back')}>
           <Icon name="back" size={20} />
         </button>
@@ -897,7 +897,7 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
             helped.slice(0, limit).map(({ item, count, last }) => (
               <button key={item.id} type="button" className="m-row m-helped" onClick={() => onOpen(item.slug)}>
                 <span className="m-row-thumb">
-                  <CaseCover category={item.category} seed={item.coverSeed} />
+                  <CaseCover category={item.category} seed={item.coverSeed} centered />
                 </span>
                 <span className="m-row-body">
                   <strong>{l(item.title)}</strong>

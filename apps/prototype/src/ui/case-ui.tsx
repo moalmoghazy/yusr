@@ -185,9 +185,23 @@ export function CountdownBlocks({ deadline }: { deadline: string | null }) {
  * Illustrated cover — no beneficiary photos by design. Each category's motif on its plain tone, as on the
  * website and in the app (no lattice, no circles); the seed only moves the motif.
  */
-export function CaseCover({ category, seed, className, label }: { category: CaseCategory; seed: number; className?: string; label?: string }) {
+/** `centered` (the app): the motif in the middle at one size and place on every card and thumbnail. */
+export function CaseCover({
+  category,
+  seed,
+  className,
+  label,
+  centered = false,
+}: {
+  category: CaseCategory;
+  seed: number;
+  className?: string;
+  label?: string;
+  centered?: boolean;
+}) {
   const tone = CATEGORY_META[category].tone;
   const variant = seed % 4;
+  const at = centered ? `${(320 - 24 * 3.4) / 2} ${(180 - 24 * 3.4) / 2}` : `${variant % 2 === 0 ? 196 : 76} ${44 + (seed % 3) * 6}`;
   return (
     <svg
       className={cx('case-cover', `tone-${tone}`, className)}
@@ -198,7 +212,7 @@ export function CaseCover({ category, seed, className, label }: { category: Case
       aria-hidden={label ? undefined : true}
     >
       <rect width="320" height="180" className="cover-bg" />
-      <g transform={`translate(${variant % 2 === 0 ? 196 : 76} ${44 + (seed % 3) * 6}) scale(3.4)`} className="cover-glyph">
+      <g transform={`translate(${at}) scale(3.4)`} className="cover-glyph">
         <CoverGlyph category={category} />
       </g>
     </svg>

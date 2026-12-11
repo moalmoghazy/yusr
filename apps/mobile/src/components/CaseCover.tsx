@@ -9,9 +9,12 @@ import { useTheme } from '@/lib/theme';
 
 const AnimatedG = Animated.createAnimatedComponent(G);
 
-/** Same layout as the website's cover (packages/ui/src/case-cover.tsx): the motif at the start, centred. */
+/**
+ * The website's cover, with the motif in the middle: every card, list thumbnail and case header in the app
+ * shows its icon at the same size and in the same place, whatever width the cover is cut to.
+ */
 const GLYPH_SCALE = 3.4;
-const GLYPH_X = 40;
+const GLYPH_X = (320 - 24 * GLYPH_SCALE) / 2;
 const GLYPH_Y = (180 - 24 * GLYPH_SCALE) / 2;
 
 /** Scale about the icon's centre, as a transform string Animated can interpolate. */
