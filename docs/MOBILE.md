@@ -9,7 +9,7 @@
 |---|---|
 | `(tabs)/index` | Home: regulator line, the promise, platform numbers, urgent cases rail, cases close to their goal |
 | `(tabs)/explore` | Catalog: search, category and urgency filters, endless list |
-| `(tabs)/donations` | «تبرعاتي»: receipts of donations made on this device, with live status |
+| `(tabs)/donations` | «عطائي»: the latest on the donor's giving (signed in), cases helped, receipts, payment history, suggested cases |
 | `(tabs)/profile` | Language, submit a case (opens the website), support, about |
 | `case/[slug]` | The case: story, redacted documents, verification trail, where the money goes, donate |
 | `receipt` | The receipt, reached from `yusr://receipt?donation=…&token=…` |
@@ -49,7 +49,7 @@ to the platform with `writingDirection` set per language (iOS and Android disagr
 | `fawry_reference`, `bank_transfer` | The reference / transfer details in the sheet, with copy buttons |
 
 Every donation's id and receipt token are saved on the device (`lib/receipts.ts`), so a guest
-donor can follow each gift under «تبرعاتي» without an account. The receipt screen re-reads the
+donor can follow each gift under «عطائي» without an account. The receipt screen re-reads the
 status every few seconds while the gateway's webhook is in flight.
 
 ## Links

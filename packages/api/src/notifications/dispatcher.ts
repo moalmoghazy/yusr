@@ -53,6 +53,7 @@ export class Dispatcher {
       'donation.expired': (event) => this.onDonationUnfinished(event),
       'case.funded': (event) => this.onCaseFunded(event),
       'case.closed': (event) => this.onCaseClosed(event),
+      'case.contributors_messaged': (event) => this.onContributorsMessaged(event),
       'payout.paid': (event) => this.onPayoutPaid(event),
       'refund.processed': (event) => this.onRefund(event),
       'case.submitted': (event) => this.onCaseSubmitted(event),
@@ -78,7 +79,15 @@ export class Dispatcher {
    * the gift («طريقة التواصل المفضلة»: WhatsApp or email). Gifts made before that was asked fall back
    * to email first, else SMS (registered) or WhatsApp (guest).
    */
-  private async deliver(event: OutboxRow, recipient: Recipient, locale: Locale, template: string, message: Rendered, data: Record<string, string>) {
+  private async deliver(
+    event: OutboxRow,
+    recipient: Recipient,
+    locale: Locale,
+    template: string,
+    message: Rendered,
+    data: Record<string, string>,
+    options: { whatsappFirst?: boolean } = {},
+  ) {
     const { db, channels, clock } = this.deps;
     const meta = { template, donationId: recipient.donationId, caseId: recipient.caseId };
     const user = recipient.userId ? await db.read.users.byId(recipient.userId) : null;
@@ -101,6 +110,9 @@ export class Dispatcher {
       await channels.push(user.id, message.subject, message.short, data);
     }
     const contact = recipient.guest;
+    // «رسائل المساهمين» go on WhatsApp to anyone who left a number, whatever channel the gift asked for.
+    const phone = contact?.phone ?? user?.phone ?? null;
+    if (options.whatsappFirst && phone) return channels.whatsapp(phone, message.text, meta);
     if (recipient.contactChannel === 'whatsapp' && contact?.phone) return channels.whatsapp(contact.phone, message.text, meta);
     if (recipient.contactChannel === 'email' && contact?.email) return channels.email(contact.email, message.subject, message.text, meta);
     if (user) {
@@ -194,6 +206,31 @@ export class Dispatcher {
         transparencyLink: `${this.deps.links.web}/${contact.locale}/cases/${item.slug}?tab=transparency`,
       });
       await this.deliver(event, this.recipientOf({ ...contact, caseId }), contact.locale, 'case_closed', message, { caseSlug: item.slug });
+    }
+  }
+
+  /** «رسائل المساهمين»: the team's update or thank-you video, once to every donor of the case. */
+  private async onContributorsMessaged(event: OutboxRow) {
+    const caseId = String(event.payload['caseId']);
+    const item = await this.caseTitle(caseId);
+    const sent = (await this.deps.db.read.cases.contributorMessages([caseId])).find((row) => row.id === event.payload['messageId']);
+    if (!item || !sent) return;
+    for (const contact of await this.deps.db.read.donations.contactsForCase(caseId)) {
+      const message = templates.contributorMessage(contact.locale, {
+        caseTitle: item.title,
+        body: sent.body,
+        videoUrl: sent.videoUrl,
+        link: `${this.deps.links.web}/${contact.locale}/cases/${item.slug}?tab=updates`,
+      });
+      await this.deliver(
+        event,
+        this.recipientOf({ ...contact, caseId }),
+        contact.locale,
+        'contributor_message',
+        message,
+        { caseSlug: item.slug, body: sent.body, ...(sent.videoUrl ? { videoUrl: sent.videoUrl } : {}) },
+        { whatsappFirst: true },
+      );
     }
   }
 

@@ -9,6 +9,7 @@ import {
   type CaseCategory,
   type CaseSummary,
   type CreateDonationResponse,
+  type DonorNotification,
 } from '@yusr/core';
 import { documentRequestSchema } from '@yusr/core/schemas';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -815,7 +816,7 @@ function PendingScreen({ response, onDone }: { response: CreateDonationResponse;
 }
 
 /**
- * «تبرعاتي» in four sections: the cases the donor helped (with when they gave), their receipts (each opens the
+ * «عطائي» in four sections: the cases the donor helped (with when they gave), their receipts (each opens the
  * thank-you card), their payment history (amount, how they paid, status) and cases like the ones they gave to.
  */
 function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
@@ -827,9 +828,10 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
     read
       .myNotifications()
       .filter((item) => item.kind !== 'receipt')
-      .slice(0, 2),
+      .sort((a, b) => b.at.localeCompare(a.at)),
   );
   const [receipt, setReceipt] = useState<ReceiptCardData | null>(null);
+  const [video, setVideo] = useState<{ url: string; title: string } | null>(null);
   const paid = mine.filter((donation) => donation.status === 'succeeded');
 
   // One row per case, newest gift first, with how many times and when the donor last gave.
@@ -869,27 +871,28 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
     <div className="m-screen">
       <h1 className="m-title">{t('mobile.tabs.donations')}</h1>
       {receipt && <ReceiptCelebration key={receipt.receiptNumber} receipt={receipt} onClose={() => setReceipt(null)} />}
-      {notifications.length > 0 && (
-        <div className="m-notes">
-          {notifications.map((notification) => (
-            <button key={notification.id} type="button" className={cx('m-note', `m-note-${notification.kind}`)} onClick={() => onOpen(notification.caseSlug)}>
-              <Icon name={notification.kind === 'funded' ? 'gift' : 'landmark'} size={17} />
-              <span>
-                {notification.kind === 'funded'
-                  ? t('portal.notificationFunded', { title: l(notification.caseTitle) ?? '' })
-                  : t('portal.notificationDisbursed', {
-                      amount: notification.amountMinor && notification.currency ? f.money(notification.amountMinor, notification.currency) : '',
-                      payee: l(notification.payee) ?? '',
-                      title: l(notification.caseTitle) ?? '',
-                    })}
-                <small>{f.relative(notification.at, now)}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      {video &&
+        createPortal(<VideoSheet url={video.url} title={video.title} onClose={() => setVideo(null)} />, document.querySelector('.m-app') ?? document.body)}
 
       {mine.length === 0 && <p className="m-hint">{t('mobile.donationsPage.empty')}</p>}
+
+      {notifications.length > 0 && (
+        <DonationsSection title={t('mobile.donationsPage.updates')} count={notifications.length}>
+          {(limit) =>
+            notifications
+              .slice(0, limit)
+              .map((notification) => (
+                <UpdateRow
+                  key={notification.id}
+                  notification={notification}
+                  now={now}
+                  onOpen={() => onOpen(notification.caseSlug)}
+                  onVideo={(url) => setVideo({ url, title: l(notification.caseTitle) ?? '' })}
+                />
+              ))
+          }
+        </DonationsSection>
+      )}
 
       {helped.length > 0 && (
         <DonationsSection title={t('mobile.donationsPage.cases')} count={helped.length}>
@@ -990,7 +993,84 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
   );
 }
 
-/** A «تبرعاتي» section that shows its first three rows and opens to all of them. */
+/** A «عطائي» section that shows its first three rows and opens to all of them. */
+const UPDATE_ICON: Record<Exclude<DonorNotification['kind'], 'receipt'>, IconName> = {
+  funded: 'gift',
+  disbursed: 'landmark',
+  closed: 'check',
+  message: 'message',
+};
+
+/** One line of «آخر تحديثات تبرعاتك»: funded, paid out, closed, or a message (and video) from the team. */
+function UpdateRow({
+  notification,
+  now,
+  onOpen,
+  onVideo,
+}: {
+  notification: DonorNotification;
+  now: number;
+  onOpen: () => void;
+  onVideo: (url: string) => void;
+}) {
+  const { t, f } = useT();
+  const l = useL();
+  const title = l(notification.caseTitle) ?? '';
+  const kind = notification.kind === 'receipt' ? 'funded' : notification.kind;
+  const headline =
+    kind === 'funded'
+      ? t('portal.notificationFunded', { title })
+      : kind === 'disbursed'
+        ? t('portal.notificationDisbursed', {
+            amount: notification.amountMinor && notification.currency ? f.money(notification.amountMinor, notification.currency) : '',
+            payee: l(notification.payee) ?? '',
+            title,
+          })
+        : kind === 'closed'
+          ? t('portal.notificationClosed', { title })
+          : t(notification.videoUrl ? 'portal.notificationVideo' : 'portal.notificationMessage', { title });
+  return (
+    <div className={cx('m-update', `m-update-${kind}`)}>
+      <button type="button" className="m-update-main" onClick={onOpen}>
+        <span className="m-update-icon">
+          <Icon name={notification.videoUrl ? 'play' : UPDATE_ICON[kind]} size={18} />
+        </span>
+        <span className="m-update-text">
+          <strong>{headline}</strong>
+          {notification.text && <span dir="auto">{notification.text}</span>}
+          <small>{f.relative(notification.at, now)}</small>
+        </span>
+      </button>
+      {notification.videoUrl && (
+        <button type="button" className="m-update-video" onClick={() => onVideo(notification.videoUrl!)}>
+          <Icon name="play" size={15} /> {t('mobile.donationsPage.watchVideo')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The team's thank-you video, played in the app (the real app uses expo-video full screen). */
+function VideoSheet({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="m-sheet-root">
+      <div className="m-sheet-overlay" onClick={onClose} aria-hidden />
+      <div className="m-sheet" role="dialog" aria-modal="true" aria-label={t('mobile.donationsPage.videoTitle')}>
+        <span className="m-grabber" aria-hidden />
+        <div className="m-sheet-head">
+          <h2>{t('mobile.donationsPage.videoTitle')}</h2>
+          <button type="button" className="m-icon-btn" onClick={onClose} aria-label={t('common.close')}>
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        <p className="m-docs-body">{title}</p>
+        <video className="m-video" src={url} controls autoPlay playsInline />
+      </div>
+    </div>
+  );
+}
+
 function DonationsSection({ title, count, children }: { title: string; count: number; children: (limit: number) => ReactNode }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);

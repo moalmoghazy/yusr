@@ -37,6 +37,7 @@ import type {
   BeneficiaryRow,
   CaseDocumentRow,
   CaseFollowupRow,
+  ContributorMessageRow,
   CaseFundSummary,
   CaseRow,
   CaseTransitionRow,
@@ -93,6 +94,7 @@ interface State {
   transitions: CaseTransitionRow[];
   documents: Map<Id, CaseDocumentRow>;
   followups: CaseFollowupRow[];
+  contributorMessages: ContributorMessageRow[];
   oversightReviews: OversightReviewRow[];
   documentRequests: Map<Id, DocumentRequestRow>;
   storyPhotos: Map<Id, StoryPhotoRow>;
@@ -144,6 +146,7 @@ function emptyState(): State {
     transitions: [],
     documents: new Map(),
     followups: [],
+    contributorMessages: [],
     oversightReviews: [],
     documentRequests: new Map(),
     storyPhotos: new Map(),
@@ -486,6 +489,18 @@ export class MemoryDatabase implements Database {
         const status = s().cases.get(row.caseId)?.status;
         if (status !== 'funded' && status !== 'closed') throw new DomainError('VALIDATION_FAILED', 'Only funded or closed cases take follow-ups');
         s().followups.push(clone(row));
+      },
+      contributorMessages: async (caseIds) =>
+        cloneAll(
+          s()
+            .contributorMessages.filter((row) => caseIds.includes(row.caseId))
+            .sort((a, b) => b.sentAt.getTime() - a.sentAt.getTime()),
+        ),
+      insertContributorMessage: async (row) => {
+        // Like case_contributor_messages_case_guard in 0018.
+        const status = s().cases.get(row.caseId)?.status;
+        if (status !== 'funded' && status !== 'closed') throw new DomainError('VALIDATION_FAILED', 'Only funded or closed cases take contributor messages');
+        s().contributorMessages.push(clone(row));
       },
       oversightReviews: async (limit) => cloneAll([...s().oversightReviews].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, limit)),
       insertOversightReview: async (row) => {

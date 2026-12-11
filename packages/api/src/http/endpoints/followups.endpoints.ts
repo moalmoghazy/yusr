@@ -3,7 +3,7 @@
  * that the help reached the beneficiary, also after the case closes. Anyone with cases:read sees the
  * board; cases:follow_up logs a call or visit.
  */
-import { caseStorySchema, recordFollowupSchema, storyPhotoSchema } from '@yusr/core/schemas';
+import { caseStorySchema, contributorMessageSchema, recordFollowupSchema, storyPhotoSchema } from '@yusr/core/schemas';
 import { endpoint } from '../endpoint';
 
 const FOLLOWUPS = 'Operations · Follow-up';
@@ -47,6 +47,34 @@ export const followupOperations = [
     status: 201,
     returns: 'FollowupLog',
     handle: ({ services, ctx, params, body }) => services.followups.record(params['id']!, body, ctx),
+  }),
+  endpoint({
+    id: 'admin.contributors.board',
+    method: 'GET',
+    path: '/admin/contributor-messages',
+    version: '1',
+    access: 'staff',
+    tag: FOLLOWUPS,
+    summary: 'Funded and closed cases with how many donors they have and the updates and thank-you videos sent to them',
+    description: 'Counts only: no donor names or contact details leave the API.',
+    permission: 'cases:read',
+    returns: 'ContributorCase[]',
+    handle: ({ services, ctx }) => services.contributorMessages.board(ctx),
+  }),
+  endpoint({
+    id: 'admin.contributors.send',
+    method: 'POST',
+    path: '/admin/cases/:id/contributor-messages',
+    version: '1',
+    access: 'staff',
+    tag: FOLLOWUPS,
+    summary: 'Send every donor of a funded or closed case the latest update or a thank-you video (WhatsApp first)',
+    description: 'Each donor once, on WhatsApp when they left a number, else email; registered donors also see it in the app. Append-only.',
+    permission: 'donors:message',
+    body: contributorMessageSchema,
+    status: 201,
+    returns: 'ContributorCase',
+    handle: ({ services, ctx, params, body }) => services.contributorMessages.send(params['id']!, body, ctx),
   }),
   endpoint({
     id: 'admin.stories.photo',

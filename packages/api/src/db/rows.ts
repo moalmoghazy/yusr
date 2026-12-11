@@ -11,6 +11,7 @@ import type {
   DocumentKind,
   DonationStatus,
   DonationType,
+  ContributorMessageKind,
   FollowupKind,
   FollowupOutcome,
   Locale,
@@ -245,6 +246,18 @@ export interface CaseFollowupRow {
   nextDueOn: string | null;
   recordedBy: Id;
   recordedAt: Timestamp;
+}
+
+/** An update or thank-you video sent to a case's donors (0018_contributor_messages.sql). */
+export interface ContributorMessageRow {
+  id: Id;
+  caseId: Id;
+  kind: ContributorMessageKind;
+  body: string;
+  videoUrl: string | null;
+  recipients: number;
+  sentBy: Id;
+  sentAt: Timestamp;
 }
 
 export interface CaseDocumentRow {

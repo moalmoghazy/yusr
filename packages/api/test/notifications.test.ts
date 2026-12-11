@@ -8,6 +8,9 @@ import { Analytics } from '../src/integrations/posthog';
 import { BaserowClient } from '../src/integrations/baserow';
 import { SlackNotifier } from '../src/integrations/slack';
 import { amountBand } from '../src/integrations/posthog';
+import { DomainError } from '@yusr/core';
+import { MeQueries } from '../src/auth/me.queries';
+import { ContributorMessagesService } from '../src/cases/contributor-messages.service';
 import { CASE_ID, USERS, actorOf, key, setup, webhook } from './support/fixtures';
 
 async function setupWorker(channels: Channels = new LogChannels(() => undefined)) {
@@ -88,6 +91,53 @@ describe('outbox delivery', () => {
       'registered donors also get a push',
     );
     assert.deepEqual(funded.map((item) => item.to).sort(), [USERS.donor.email, 'guest@example.com'].sort());
+  });
+
+  it('sends a funded case’s donors the team’s update and thank-you video, on WhatsApp first and in the app', async () => {
+    const context = await setupWorker();
+    const channels = context.channels as LogChannels;
+    const messages = new ContributorMessagesService({ db: context.db, clock: context.clock, ids: context.ids });
+    const moderator = { actor: actorOf(USERS.moderator) };
+
+    await assert.rejects(
+      messages.send(CASE_ID, { kind: 'update', body: 'تم تسليم الجهاز للمستشفى' }, moderator),
+      (error: unknown) => DomainError.is(error) && error.code === 'VALIDATION_FAILED',
+      'a published case does not message its donors yet',
+    );
+    await give(context, 20_000_00, true);
+    await give(context, 30_000_00, false);
+    await context.worker.tick();
+
+    await assert.rejects(
+      messages.send(CASE_ID, { kind: 'update', body: 'تم تسليم الجهاز للمستشفى' }, { actor: actorOf(USERS.auditor) }),
+      (error: unknown) => DomainError.is(error) && error.code === 'FORBIDDEN',
+    );
+    const before = channels.sent.length;
+    const sent = await messages.send(
+      CASE_ID,
+      { kind: 'thanks_video', body: 'شكرًا لكم، هذه رسالة من الأسرة', videoUrl: 'https://videos.yusr.example/thanks.mp4' },
+      moderator,
+    );
+    assert.equal(sent.contributors, 2);
+    assert.equal(sent.onWhatsapp, 1, 'the registered donor left a number; the guest only an email');
+    assert.equal(sent.messages[0]?.recipients, 2);
+    assert.equal(JSON.stringify(sent).includes(USERS.donor.phone!), false, 'the hub never sees a donor’s number');
+    await context.worker.tick();
+
+    const delivered = channels.sent.slice(before);
+    const whatsapp = delivered.find((item) => item.channel === 'whatsapp');
+    assert.equal(whatsapp?.to, USERS.donor.phone);
+    assert.match(whatsapp!.text, /thanks\.mp4/);
+    assert.ok(delivered.some((item) => item.channel === 'email' && item.to === 'guest@example.com'));
+
+    const me = new MeQueries({ db: context.db, clock: context.clock, chatwootHmacToken: null });
+    const inbox = await me.notifications(actorOf(USERS.donor));
+    const message = inbox.find((item) => item.kind === 'message');
+    assert.equal(message?.text, 'شكرًا لكم، هذه رسالة من الأسرة');
+    assert.equal(message?.videoUrl, 'https://videos.yusr.example/thanks.mp4');
+    const audit = context.db.auditRows().find((row) => row.action === 'case.contributors_messaged');
+    assert.ok(audit);
+    assert.equal(JSON.stringify(audit.after).includes('الأسرة'), false, 'the audit keeps the kind and count, not the text');
   });
 
   it('backs off after a failure and gives up after eight attempts', async () => {

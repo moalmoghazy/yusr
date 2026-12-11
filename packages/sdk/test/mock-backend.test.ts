@@ -337,3 +337,28 @@ describe('preferred contact channel (mock)', () => {
     await assert.rejects(backend.admin(heba).sentMessages(), (e) => DomainError.is(e, 'FORBIDDEN'));
   });
 });
+
+describe('«رسائل المساهمين»', () => {
+  it('lists funded and closed cases with their donors, and sends them an update once', async () => {
+    const { backend } = make();
+    const board = await backend.admin(youssef).contributorCases();
+    assert.ok(board.length > 0);
+    assert.ok(board.every((item) => item.status === 'funded' || item.status === 'closed'));
+    const target = board.find((item) => item.contributors > 0)!;
+    await assert.rejects(backend.admin(mahmoud).sendContributorMessage(target.caseId, { kind: 'update', body: 'وصل الجهاز للمستشفى' }), (e) =>
+      DomainError.is(e, 'FORBIDDEN'),
+    );
+    const sent = await backend.admin(youssef).sendContributorMessage(target.caseId, {
+      kind: 'thanks_video',
+      body: 'رسالة شكر من الأسرة',
+      videoUrl: 'https://videos.example/thanks.mp4',
+    });
+    assert.equal(sent.messages.length, 1);
+    assert.equal(sent.messages[0]!.recipients, target.contributors);
+    assert.ok(!JSON.stringify(sent).includes('@'), 'no contact details reach the hub');
+    const published = backend.read.adminCases().find((item) => item.status === 'published')!;
+    await assert.rejects(backend.admin(youssef).sendContributorMessage(published.id, { kind: 'update', body: 'تحديث جديد للحالة' }), (e) =>
+      DomainError.is(e, 'VALIDATION_FAILED'),
+    );
+  });
+});

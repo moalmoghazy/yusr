@@ -7,11 +7,20 @@ export const API_URL = String(process.env.EXPO_PUBLIC_API_URL ?? Constants.expoC
 
 const clients = new Map<Locale, YusrClient>();
 
+let tokenSource: (() => Promise<string | null>) | null = null;
+/**
+ * Set by the signed-in session: every call then carries the account's access token, so gifts made in the app
+ * belong to the account and «آخر تحديثات تبرعاتك» can read its inbox. Guests send none.
+ */
+export function setAccessTokenSource(source: (() => Promise<string | null>) | null): void {
+  tokenSource = source;
+}
+
 /** The same typed client as the website; the API answers in the app's language. */
 export function api(locale: Locale): YusrClient {
   let client = clients.get(locale);
   if (!client) {
-    client = createHttpClient({ baseUrl: API_URL, locale, timeoutMs: 20_000 });
+    client = createHttpClient({ baseUrl: API_URL, locale, timeoutMs: 20_000, getAccessToken: async () => (tokenSource ? tokenSource() : null) });
     clients.set(locale, client);
   }
   return client;

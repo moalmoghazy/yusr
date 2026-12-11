@@ -25,6 +25,7 @@ export type AdminSection =
   | 'cases'
   | 'verification'
   | 'followups'
+  | 'contributors'
   | 'stories'
   | 'documentRequests'
   | 'finance'

@@ -11,7 +11,19 @@ import { adminApi, currentStaff } from '@/lib/session';
 const SECTIONS: ReadonlyArray<{
   href: string;
   key:
-    'overview' | 'cases' | 'verification' | 'followups' | 'stories' | 'oversight' | 'documentRequests' | 'finance' | 'crm' | 'partners' | 'showcase' | 'audit';
+    | 'overview'
+    | 'cases'
+    | 'verification'
+    | 'followups'
+    | 'contributors'
+    | 'stories'
+    | 'oversight'
+    | 'documentRequests'
+    | 'finance'
+    | 'crm'
+    | 'partners'
+    | 'showcase'
+    | 'audit';
   icon: IconName;
   anyOf: readonly Permission[];
 }> = [
@@ -19,6 +31,7 @@ const SECTIONS: ReadonlyArray<{
   { href: '/cases', key: 'cases', icon: 'kanban', anyOf: ['cases:read'] },
   { href: '/verification', key: 'verification', icon: 'clipboard-check', anyOf: ['verifications:assign', 'verifications:perform'] },
   { href: '/followups', key: 'followups', icon: 'eye', anyOf: ['cases:read'] },
+  { href: '/contributors', key: 'contributors', icon: 'send', anyOf: ['donors:message'] },
   { href: '/stories', key: 'stories', icon: 'book-open', anyOf: ['cases:read'] },
   { href: '/document-requests', key: 'documentRequests', icon: 'file-text', anyOf: ['documents:share'] },
   { href: '/finance', key: 'finance', icon: 'landmark', anyOf: ['finance:read'] },

@@ -172,6 +172,8 @@ export function createHttpAdminClient(options: HttpClientOptions): AdminClient {
     followups: () => request('GET', '/admin/followups'),
     caseFollowups: (caseId) => request('GET', `/admin/cases/${seg(caseId)}/followups`),
     recordFollowup: (caseId, input) => post(`/admin/cases/${seg(caseId)}/followups`, input),
+    contributorCases: () => request('GET', '/admin/contributor-messages'),
+    sendContributorMessage: (caseId, input) => post(`/admin/cases/${seg(caseId)}/contributor-messages`, input),
     setStoryPhoto: (caseId, input) => request('PUT', `/admin/cases/${seg(caseId)}/story-photo`, input),
     removeStoryPhoto: (caseId) => request('DELETE', `/admin/cases/${seg(caseId)}/story-photo`),
     stories: () => request('GET', '/admin/stories'),

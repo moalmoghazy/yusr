@@ -8,6 +8,7 @@ import { CONTACT_CHANNELS } from './contact';
 import { DEDICATION_MAX_LENGTH } from './donation';
 import { DOCUMENT_REQUEST_STATUSES } from './document-requests';
 import { FOLLOWUP_KINDS, FOLLOWUP_OUTCOMES } from './followups';
+import { CONTRIBUTOR_MESSAGE_KINDS, CONTRIBUTOR_MESSAGE_MAX_LENGTH } from './contributor-messages';
 import { OVERSIGHT_AREAS, OVERSIGHT_VERDICTS } from './oversight';
 import {
   isYusrCode,
@@ -402,6 +403,22 @@ export const recordFollowupSchema = z.object({
   nextDueOn: calendarDay.nullish(),
 });
 export type RecordFollowupInput = z.infer<typeof recordFollowupSchema>;
+
+/** «رسائل المساهمين»: the latest update, or a thank-you video (an https MP4 link), to everyone who gave. */
+export const contributorMessageSchema = z
+  .object({
+    kind: z.enum(CONTRIBUTOR_MESSAGE_KINDS),
+    body: z.string().trim().min(5).max(CONTRIBUTOR_MESSAGE_MAX_LENGTH),
+    videoUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((value) => value === '' || /^https:\/\/\S+$/i.test(value), { message: 'An https link (MP4)' })
+      .transform((value) => value || null)
+      .nullish(),
+  })
+  .refine((value) => value.kind !== 'thanks_video' || Boolean(value.videoUrl), { path: ['videoUrl'], message: 'A thank-you video needs its link' });
+export type ContributorMessageInput = z.infer<typeof contributorMessageSchema>;
 
 export const assignAuditorSchema = z.object({
   auditorId: z.uuid(),

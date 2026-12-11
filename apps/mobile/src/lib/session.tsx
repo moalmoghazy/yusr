@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AuthSession, AuthUser, Locale } from '@yusr/core';
 import { createHttpAuthClient, type AuthClient } from '@yusr/sdk';
 import * as SecureStore from 'expo-secure-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { API_URL } from './api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { API_URL, setAccessTokenSource } from './api';
 
 /** The login itself (refresh token included) lives in the phone's keychain/keystore, never in plain storage. */
 const SESSION_KEY = 'yusr.session';
@@ -103,6 +103,39 @@ export function SessionProvider({ locale, children }: { locale: Locale; children
     // Read once per launch; the language doesn't change who is signed in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A fresh access token for API calls (renewed a minute before it lapses); null for guests or when the
+  // login was revoked (which signs the person out).
+  const current = useRef<Stored | null>(null);
+  current.current = stored;
+  const renewing = useRef<Promise<string | null> | null>(null);
+  useEffect(() => {
+    setAccessTokenSource(async () => {
+      const saved = current.current;
+      if (!saved) return null;
+      if (saved.expiresAt - Date.now() > 60_000) return saved.accessToken;
+      renewing.current ??= (async () => {
+        try {
+          const next = toStored(await authApi(locale).refresh(saved.refreshToken), saved.phone);
+          await writeStored(next);
+          setStored(next);
+          current.current = next;
+          return next.accessToken;
+        } catch (error) {
+          const code = (error as { code?: string } | null)?.code;
+          if (code === 'SESSION_REVOKED' || code === 'UNAUTHENTICATED') {
+            await writeStored(null);
+            setStored(null);
+          }
+          return null;
+        } finally {
+          renewing.current = null;
+        }
+      })();
+      return renewing.current;
+    });
+    return () => setAccessTokenSource(null);
+  }, [locale]);
 
   const signIn = useCallback(async (session: AuthSession, phone: string) => {
     const next = toStored(session, phone);

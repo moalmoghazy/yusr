@@ -11,6 +11,7 @@ import type {
   BeneficiaryRow,
   CaseDocumentRow,
   CaseFollowupRow,
+  ContributorMessageRow,
   OversightReviewRow,
   CaseFundSummary,
   CaseRow,
@@ -95,6 +96,10 @@ export interface CasesRepo {
   followups(caseIds: readonly Id[]): Promise<CaseFollowupRow[]>;
   /** Refused unless the case is funded or closed. */
   insertFollowup(row: CaseFollowupRow): Promise<void>;
+  /** «رسائل المساهمين» of these cases (0018), newest first. */
+  contributorMessages(caseIds: readonly Id[]): Promise<ContributorMessageRow[]>;
+  /** Refused unless the case is funded or closed. */
+  insertContributorMessage(row: ContributorMessageRow): Promise<void>;
   /** The super admin's verdicts (0016), newest first. */
   oversightReviews(limit: number): Promise<OversightReviewRow[]>;
   insertOversightReview(row: OversightReviewRow): Promise<void>;

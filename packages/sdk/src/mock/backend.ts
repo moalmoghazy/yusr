@@ -17,6 +17,8 @@ import {
   type CaseFollowup,
   type FollowupCase,
   type FollowupLog,
+  type ContributorCase,
+  type ContributorMessage,
   assertDonationAllowed,
   remainingInCurrency,
   assertTransition,
@@ -109,6 +111,7 @@ import type {
   PartnerLogoInput,
   PartnerShowcaseInput,
   RecordFollowupInput,
+  ContributorMessageInput,
   UpdatePartnerInput,
 } from '@yusr/core/schemas';
 import type { AdminClient, LedgerQuery, YusrClient } from '../client';
@@ -1050,6 +1053,20 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
           receiptNumber: null,
         });
       }
+      if (item.status === 'closed' && donatedByMe(item.id)) {
+        const closedAt = item.history.find((entry) => entry.to === 'closed')?.at;
+        if (closedAt)
+          notifyMe({
+            at: closedAt,
+            kind: 'closed',
+            caseTitle: item.title,
+            caseSlug: item.slug,
+            amountMinor: null,
+            currency: null,
+            payee: null,
+            receiptNumber: null,
+          });
+      }
       if (seed.status === 'funded' && donatedByMe(item.id)) {
         notifyMe({
           at: item.fundedAt!,
@@ -1236,6 +1253,39 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
     const item = state.cases.get(caseId);
     if (!item || !isFollowed(item.status)) throw new DomainError('NOT_FOUND', 'Case not found');
     return followupCase(item);
+  };
+
+  /** «رسائل المساهمين» sent from the hub, oldest first. */
+  const contributorLog: ContributorMessage[] = [];
+  /** Each donor of a case once (their latest gift): signed-in donors, known donors, else the gift itself. */
+  const giversOf = (caseId: string): DonationRecord[] => {
+    const seen = new Set<string>();
+    const result: DonationRecord[] = [];
+    const gifts = state.donations.filter((donation) => donation.caseId === caseId && donation.status === 'succeeded');
+    for (const donation of [...gifts].reverse()) {
+      const who = donation.userId ?? donation.donorId ?? state.contacts.get(donation.id)?.to ?? donation.id;
+      if (seen.has(who)) continue;
+      seen.add(who);
+      result.push(donation);
+    }
+    return result;
+  };
+  const contributorCase = (item: AdminCase): ContributorCase => {
+    const givers = giversOf(item.id);
+    return {
+      caseId: item.id,
+      reference: item.reference,
+      slug: item.slug,
+      title: item.title,
+      category: item.category,
+      status: item.status as ContributorCase['status'],
+      fundedAt: item.fundedAt,
+      closedAt: item.history.find((change) => change.to === 'closed')?.at ?? null,
+      contributors: givers.length,
+      // Accounts sign in with a phone number; guests count when they asked for WhatsApp.
+      onWhatsapp: givers.filter((giver) => giver.userId !== null || giver.donorId !== null || state.contacts.get(giver.id)?.channel === 'whatsapp').length,
+      messages: contributorLog.filter((message) => message.caseId === item.id).reverse(),
+    };
   };
 
   // ---------------------------------------------------------------- approved partners («كود يُسر»)
@@ -1441,6 +1491,18 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
           if (told.has(who)) continue;
           told.add(who);
           sendToDonor(donation, 'case_closed', at);
+        }
+        if (donatedByMe(item.id)) {
+          notifyMe({
+            at: iso(at),
+            kind: 'closed',
+            caseTitle: item.title,
+            caseSlug: item.slug,
+            amountMinor: null,
+            currency: null,
+            payee: null,
+            receiptNumber: null,
+          });
         }
       }
       emit({ type: 'case.updated', caseId });
@@ -2139,6 +2201,74 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
         });
         return followupLogFor(caseId);
       },
+      contributorCases: () => {
+        ensure('cases:read');
+        return [...state.cases.values()]
+          .filter((item) => isFollowed(item.status))
+          .sort((a, b) => (b.fundedAt ?? '').localeCompare(a.fundedAt ?? ''))
+          .map(contributorCase);
+      },
+      sendContributorMessage: (caseId: string, input: ContributorMessageInput) => {
+        ensure('donors:message');
+        const item = mustCase(caseId);
+        if (!isFollowed(item.status))
+          throw new DomainError('VALIDATION_FAILED', `Only funded or closed cases message their donors (this one is ${item.status})`);
+        const givers = giversOf(caseId);
+        if (givers.length === 0) throw new DomainError('VALIDATION_FAILED', 'Nobody has given to this case yet');
+        const now = clock();
+        const message: ContributorMessage = {
+          id: `contributor_message_${String(contributorLog.length + 1).padStart(5, '0')}`,
+          caseId,
+          kind: input.kind,
+          body: input.body.trim(),
+          videoUrl: input.videoUrl ?? null,
+          recipients: givers.length,
+          sentBy: { id: actor.id, name: actor.name },
+          sentAt: iso(now),
+        };
+        contributorLog.push(message);
+        // What the API's dispatcher sends: WhatsApp to anyone who left a number, else their chosen channel.
+        for (const giver of givers) {
+          const contact = state.contacts.get(giver.id);
+          if (!contact) continue;
+          const title = item.title[contact.locale] || item.title.ar;
+          const video = message.videoUrl ? `\n${message.videoUrl}` : '';
+          state.sent.push({
+            id: `msg_${state.sent.length + 1}`,
+            at: iso(now),
+            channel: contact.channel,
+            to: maskRecipient(contact.to),
+            subject: contact.channel === 'email' ? (contact.locale === 'ar' ? `جديد في «${title}»` : `News from “${title}”`) : null,
+            text: `${contact.locale === 'ar' ? `عن الحالة التي ساهمت فيها «${title}»:` : `About “${title}”, the case you supported:`}\n${message.body}${video}`,
+            template: 'contributor_message',
+            donationId: giver.id,
+            caseId,
+            delivery: 'logged',
+            error: null,
+          });
+        }
+        if (donatedByMe(caseId)) {
+          notifyMe({
+            at: message.sentAt,
+            kind: 'message',
+            caseTitle: item.title,
+            caseSlug: item.slug,
+            amountMinor: null,
+            currency: null,
+            payee: null,
+            receiptNumber: null,
+            text: message.body,
+            videoUrl: message.videoUrl,
+          });
+        }
+        logAudit(actorRef, 'case.contributors_messaged', 'case', caseId, item.reference, null, {
+          kind: message.kind,
+          recipients: message.recipients,
+          video: message.videoUrl !== null,
+        });
+        emit({ type: 'case.updated', caseId });
+        return contributorCase(item);
+      },
     };
     return api;
   };
@@ -2202,6 +2332,8 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
       followups: wrap(sync.followups),
       caseFollowups: wrap(sync.caseFollowups),
       recordFollowup: wrap(sync.recordFollowup),
+      contributorCases: wrap(sync.contributorCases),
+      sendContributorMessage: wrap(sync.sendContributorMessage),
       setStoryPhoto: wrap(sync.setStoryPhoto),
       removeStoryPhoto: wrap(sync.removeStoryPhoto),
       stories: wrap(sync.stories),

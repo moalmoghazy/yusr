@@ -19,7 +19,7 @@ const POLL_FOR_MS = 120_000;
 
 /**
  * The receipt, opened by gateways returning to yusr://receipt?donation=…&token=… (or from
- * «تبرعاتي»). A donor often lands here a moment before the gateway's webhook confirms the payment,
+ * «عطائي»). A donor often lands here a moment before the gateway's webhook confirms the payment,
  * so while it is still in flight the screen checks again every few seconds, for two minutes.
  */
 export default function ReceiptScreen() {
@@ -35,7 +35,7 @@ export default function ReceiptScreen() {
   const receipt = query.data ?? null;
   const inFlight = receipt !== null && IN_FLIGHT.has(receipt.status);
 
-  // Opened from a link on this device: keep it under «تبرعاتي», but only once the API has shown this
+  // Opened from a link on this device: keep it under «عطائي», but only once the API has shown this
   // receipt for that token, so a crafted link cannot plant entries.
   const confirmed = receipt !== null && receipt.id === donationId;
   useEffect(() => {

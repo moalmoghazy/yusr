@@ -103,6 +103,23 @@ export const templates = {
         };
   },
 
+  /** «رسائل المساهمين»: the team's own words (the latest update, or a thank-you video's note) to a case's donors. */
+  contributorMessage(locale: Locale, data: { caseTitle: Localized; body: string; videoUrl: string | null; link: string }): Rendered {
+    const title = data.caseTitle[locale] || data.caseTitle.ar;
+    const video = data.videoUrl ? (locale === 'ar' ? `\nفيديو الشكر:\n${data.videoUrl}` : `\nThe thank-you video:\n${data.videoUrl}`) : '';
+    return locale === 'ar'
+      ? {
+          subject: data.videoUrl ? `رسالة شكر من «${title}»` : `جديد في «${title}»`,
+          text: `عن الحالة التي ساهمت فيها «${title}»:\n${data.body}${video}\n${data.link}`,
+          short: data.videoUrl ? `رسالة شكر بالفيديو من «${title}».` : `جديد في «${title}» التي ساهمت فيها.`,
+        }
+      : {
+          subject: data.videoUrl ? `A thank-you from “${title}”` : `News from “${title}”`,
+          text: `About “${title}”, the case you supported:\n${data.body}${video}\n${data.link}`,
+          short: data.videoUrl ? `A thank-you video from “${title}”.` : `News from “${title}”, the case you supported.`,
+        };
+  },
+
   refunded(locale: Locale, data: { receiptNo: string; amountMinor: number; currency: Currency }): Rendered {
     const amount = money(locale, data.amountMinor, data.currency);
     return locale === 'ar'

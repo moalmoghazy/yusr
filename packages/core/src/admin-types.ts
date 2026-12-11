@@ -212,13 +212,17 @@ export interface AdminOverview {
 export interface DonorNotification {
   id: string;
   at: string;
-  kind: 'receipt' | 'funded' | 'disbursed';
+  /** closed: the case is complete; message: an update or thank-you video the team sent its donors. */
+  kind: 'receipt' | 'funded' | 'disbursed' | 'closed' | 'message';
   caseTitle: Localized;
   caseSlug: string;
   amountMinor: number | null;
   currency: Currency | null;
   payee: Localized | null;
   receiptNumber: string | null;
+  /** «message»: what the team wrote, and the thank-you video's link when there is one. */
+  text?: string | null;
+  videoUrl?: string | null;
   read: boolean;
 }
 

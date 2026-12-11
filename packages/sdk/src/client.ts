@@ -7,6 +7,7 @@ import type {
   PartnerProfileInput,
   PartnerShowcaseInput,
   RecordFollowupInput,
+  ContributorMessageInput,
   StoryPhotoInput,
   CaseStoryInput,
   DisbursementPlanInput,
@@ -38,6 +39,7 @@ import type {
   DonorRow,
   FollowupCase,
   FollowupLog,
+  ContributorCase,
   LedgerLine,
   LiveDonation,
   Locale,
@@ -164,6 +166,10 @@ export interface AdminClient {
   caseFollowups(caseId: string): Promise<FollowupLog>;
   /** Logs a call or visit (cases:follow_up); append-only. */
   recordFollowup(caseId: string, input: RecordFollowupInput): Promise<FollowupLog>;
+  /** «رسائل المساهمين»: funded and closed cases with their donor counts and what they were sent (cases:read). */
+  contributorCases(): Promise<ContributorCase[]>;
+  /** Sends every donor of the case the latest update or a thank-you video, WhatsApp first (donors:message). */
+  sendContributorMessage(caseId: string, input: ContributorMessageInput): Promise<ContributorCase>;
   /** The real photo of a closed case's «قصص نجاح» story (cases:edit); faces blurred before upload. */
   setStoryPhoto(caseId: string, input: StoryPhotoInput): Promise<{ version: string }>;
   removeStoryPhoto(caseId: string): Promise<{ removed: true }>;

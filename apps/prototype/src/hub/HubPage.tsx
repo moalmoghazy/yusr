@@ -6,6 +6,7 @@ import { hubState } from './state';
 
 const PATHS: Record<HubPageKey, string> = {
   followups: '/followups',
+  contributors: '/contributors',
   stories: '/stories',
   documentRequests: '/document-requests',
   partners: '/partners',

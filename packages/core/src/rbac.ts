@@ -28,6 +28,8 @@ export const PERMISSIONS = [
   'partners:manage',
   /** Log follow-up calls and visits on funded and closed cases (reading the board needs only cases:read). */
   'cases:follow_up',
+  /** «رسائل المساهمين»: send a funded or closed case's donors its latest update or a thank-you video. */
+  'donors:message',
   /** Answer donors' requests to see a case's documents (sent over WhatsApp as view-once images). */
   'documents:share',
   /** «قسم المراجعة والتدقيق على العمل»: review cases, field verification and follow-up, and record verdicts. Super admin only. */
@@ -59,6 +61,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     'partners:manage',
     'cases:follow_up',
     'documents:share',
+    'donors:message',
   ],
   financial_officer: ['cases:read', 'cases:close', 'finance:read', 'finance:reconcile', 'finance:refunds', 'finance:payouts', 'finance:approve', 'crm:read'],
   super_admin: PERMISSIONS,

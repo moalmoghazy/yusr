@@ -142,6 +142,8 @@ const NOTIFICATION_ICON: Record<DonorNotification['kind'], IconName> = {
   receipt: 'receipt',
   funded: 'gift',
   disbursed: 'landmark',
+  closed: 'check',
+  message: 'message',
 };
 
 function NotificationRow({ notification, now, onOpen }: { notification: DonorNotification; now: number; onOpen: () => void }) {
@@ -157,7 +159,11 @@ function NotificationRow({ notification, now, onOpen }: { notification: DonorNot
             payee: l(notification.payee) ?? '',
             title,
           })
-        : t('portal.notificationReceipt', { number: notification.receiptNumber ?? '' });
+        : notification.kind === 'closed'
+          ? t('portal.notificationClosed', { title })
+          : notification.kind === 'message'
+            ? t(notification.videoUrl ? 'portal.notificationVideo' : 'portal.notificationMessage', { title })
+            : t('portal.notificationReceipt', { number: notification.receiptNumber ?? '' });
   return (
     <li className={`notification notification-${notification.kind}`}>
       <span className="notification-icon">

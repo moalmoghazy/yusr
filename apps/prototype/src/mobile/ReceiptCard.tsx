@@ -19,7 +19,7 @@ const CARD = { top: '#123A3E', bottom: '#081A1C', text: '#F4FBFB', muted: '#9CC3
 const CONFETTI_COLORS = [SCRIPT_LOGO_BRAND.ink, SCRIPT_LOGO_BRAND.accent, '#FFFFFF', '#7FD3D9', '#F9A72B'];
 
 /**
- * «إيصال تبرعك رقم …» in «تبرعاتي»: a floating card over the app (the logo on a dark background, the receipt
+ * «إيصال تبرعك رقم …» in «عطائي»: a floating card over the app (the logo on a dark background, the receipt
  * number, a thank-you in the account holder's name) with paper confetti, and a button that saves the card
  * as a picture. The real app captures the card with react-native-view-shot and saves it to Photos with
  * expo-media-library; the prototype draws the same card on a canvas and downloads it.

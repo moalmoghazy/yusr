@@ -2,6 +2,7 @@
 // to ./shims in scripts/build.mjs. Plain JS so the prototype's typecheck stays out of apps/admin.
 export const HUB_PAGES = {
   followups: () => import('@/app/(hub)/followups/page'),
+  contributors: () => import('@/app/(hub)/contributors/page'),
   stories: () => import('@/app/(hub)/stories/page'),
   documentRequests: () => import('@/app/(hub)/document-requests/page'),
   partners: () => import('@/app/(hub)/partners/page'),

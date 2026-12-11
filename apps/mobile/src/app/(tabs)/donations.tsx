@@ -1,8 +1,8 @@
-import { computeProgress, type CaseCategory, type CaseSummary, type DonationReceipt } from '@yusr/core';
+import { computeProgress, type CaseCategory, type CaseSummary, type DonationReceipt, type DonorNotification } from '@yusr/core';
 import { router, useFocusEffect } from 'expo-router';
 import type { IconName } from '@yusr/ui/icons';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CaseCover } from '@/components/CaseCover';
 import { METHOD_ICON } from '@/components/DonateSheet';
@@ -37,12 +37,22 @@ interface DonationsData {
   rows: Row[];
   helped: Helped[];
   suggested: CaseSummary[];
+  /** «آخر تحديثات تبرعاتك» (signed in): funded, paid out, closed, and the team's messages and videos. */
+  updates: DonorNotification[];
 }
+
+const UPDATE_ICON: Record<DonorNotification['kind'], IconName> = {
+  receipt: 'receipt',
+  funded: 'gift',
+  disbursed: 'landmark',
+  closed: 'check',
+  message: 'message',
+};
 
 const at = (receipt: DonationReceipt) => receipt.succeededAt ?? receipt.createdAt;
 
 /**
- * «تبرعاتي»: donations made from this device, read back from the API with the receipt token saved at checkout
+ * «عطائي»: donations made from this device, read back from the API with the receipt token saved at checkout
  * (a guest donor follows each gift without an account), in four sections: the cases they helped and when,
  * their receipts (each opens the thank-you card), their payment history, and open cases like the ones they gave to.
  */
@@ -51,8 +61,15 @@ export default function Donations() {
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
   const { locale, t, f, l } = useI18n();
-  const query = useQuery<DonationsData>(`donations:${locale}`, async () => {
+  const session = useSession();
+  const signedIn = session.user?.id ?? null;
+  const query = useQuery<DonationsData>(`donations:${locale}:${signedIn ?? 'guest'}`, async () => {
     const client = api(locale);
+    const updates = signedIn
+      ? (await client.myNotifications().catch(() => [] as DonorNotification[]))
+          .filter((item) => item.kind !== 'receipt')
+          .sort((a, b) => b.at.localeCompare(a.at))
+      : [];
     const saved = await savedReceipts();
     const results = await Promise.allSettled(saved.map((entry) => client.getDonation(entry.donationId, entry.receiptToken)));
     const rows = results.flatMap((result, index) =>
@@ -84,7 +101,7 @@ export default function Donations() {
       const pool = (page?.items ?? []).filter((item) => !bySlug.has(item.slug) && item.status === 'published');
       suggested = takeTurns(pool, categories).slice(0, 4);
     }
-    return { rows, helped, suggested };
+    return { rows, helped, suggested, updates };
   });
 
   // Coming back to the tab (say, after donating) quietly picks up the new receipt and statuses.
@@ -100,7 +117,6 @@ export default function Donations() {
     }, []),
   );
 
-  const session = useSession();
   const [celebrated, setCelebrated] = useState<Row | null>(null);
   const openReceipt = (row: Row) => router.push({ pathname: '/receipt', params: { donation: row.receipt.id, token: row.token } });
   const openCase = (slug: string) => router.push({ pathname: '/case/[slug]', params: { slug } });
@@ -123,6 +139,12 @@ export default function Donations() {
             {t('mobile.donationsHint')}
           </Text>
         </View>
+
+        {data && data.updates.length > 0 && (
+          <Section title={t('mobile.donationsPage.updates')} count={data.updates.length}>
+            {(limit) => data.updates.slice(0, limit).map((item) => <UpdateRow key={item.id} item={item} onPress={() => openCase(item.caseSlug)} />)}
+          </Section>
+        )}
 
         {!data ? (
           query.loading ? (
@@ -260,6 +282,61 @@ export default function Donations() {
   );
 }
 
+/** One line of «آخر تحديثات تبرعاتك»; a thank-you video opens in the phone's player. */
+function UpdateRow({ item, onPress }: { item: DonorNotification; onPress: () => void }) {
+  const theme = useTheme();
+  const { t, f, l } = useI18n();
+  const title = l(item.caseTitle) ?? '';
+  const headline =
+    item.kind === 'funded'
+      ? t('portal.notificationFunded', { title })
+      : item.kind === 'disbursed'
+        ? t('portal.notificationDisbursed', {
+            amount: item.amountMinor && item.currency ? f.money(item.amountMinor, item.currency) : '',
+            payee: item.payee ? l(item.payee) : '',
+            title,
+          })
+        : item.kind === 'closed'
+          ? t('portal.notificationClosed', { title })
+          : t(item.videoUrl ? 'portal.notificationVideo' : 'portal.notificationMessage', { title });
+  const [softBg, softFg] =
+    item.kind === 'message'
+      ? [theme.colors.highlightSoft, theme.colors.highlightSoftForeground]
+      : [theme.colors.primarySoft, theme.colors.primarySoftForeground];
+  return (
+    <View style={[card(theme), { flexDirection: 'column', alignItems: 'stretch' }]}>
+      <Pressable accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <View style={[styles.icon, { backgroundColor: softBg }]}>
+          <Icon name={item.videoUrl ? 'play' : UPDATE_ICON[item.kind]} size={20} color={softFg} />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text weight="semibold">{headline}</Text>
+          {!!item.text && (
+            <Text variant="label" weight="regular" numberOfLines={3}>
+              {item.text}
+            </Text>
+          )}
+          <Text variant="caption" muted>
+            {f.dateTime(item.at)}
+          </Text>
+        </View>
+      </Pressable>
+      {!!item.videoUrl && (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL(item.videoUrl!)}
+          style={({ pressed }) => [styles.video, { backgroundColor: theme.colors.primary, borderRadius: theme.radius.control, opacity: pressed ? 0.85 : 1 }]}
+        >
+          <Icon name="play" size={16} color={theme.colors.primaryForeground} />
+          <Text weight="bold" color={theme.colors.primaryForeground}>
+            {t('mobile.donationsPage.watchVideo')}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 /** Interleaves the pool by category, in the order given, so one category doesn't fill every slot. */
 function takeTurns(pool: CaseSummary[], categories: CaseCategory[]): CaseSummary[] {
   const queues = categories.map((category) => pool.filter((item) => item.category === category));
@@ -345,6 +422,7 @@ function CaseRow({
 }
 
 const styles = StyleSheet.create({
+  video: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 42, marginTop: 10 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderWidth: StyleSheet.hairlineWidth },
   icon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },

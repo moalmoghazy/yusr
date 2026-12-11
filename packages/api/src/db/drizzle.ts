@@ -274,6 +274,17 @@ function createTx(x: Executor): Tx & { raw: Executor } {
       insertFollowup: async (row) => {
         await x.insert(t.caseFollowups).values(row);
       },
+      contributorMessages: async (caseIds) =>
+        caseIds.length === 0
+          ? []
+          : x
+              .select()
+              .from(t.caseContributorMessages)
+              .where(inArray(t.caseContributorMessages.caseId, [...caseIds]))
+              .orderBy(desc(t.caseContributorMessages.sentAt)),
+      insertContributorMessage: async (row) => {
+        await x.insert(t.caseContributorMessages).values(row);
+      },
       oversightReviews: async (limit) => x.select().from(t.oversightReviews).orderBy(desc(t.oversightReviews.createdAt)).limit(limit),
       insertOversightReview: async (row) => {
         await x.insert(t.oversightReviews).values(row);

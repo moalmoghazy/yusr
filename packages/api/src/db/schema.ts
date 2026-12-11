@@ -15,6 +15,7 @@ import {
   PAYMENT_PROVIDERS,
   ROLES,
   type CheckoutAction,
+  type ContributorMessageKind,
   type FollowupKind,
   type FollowupOutcome,
   type Localized,
@@ -362,6 +363,26 @@ export const caseFollowups = pgTable(
     recordedAt: at('recorded_at').notNull().defaultNow(),
   },
   (t) => [index('case_followups_case_idx').on(t.caseId, t.recordedAt)],
+);
+
+/** «رسائل المساهمين»: updates and thank-you videos sent to a case's donors (0018); append-only. */
+export const caseContributorMessages = pgTable(
+  'case_contributor_messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    caseId: uuid('case_id')
+      .notNull()
+      .references(() => cases.id),
+    kind: text('kind').$type<ContributorMessageKind>().notNull(),
+    body: text('body').notNull(),
+    videoUrl: text('video_url'),
+    recipients: integer('recipients').notNull(),
+    sentBy: uuid('sent_by')
+      .notNull()
+      .references(() => users.id),
+    sentAt: at('sent_at').notNull().defaultNow(),
+  },
+  (t) => [index('case_contributor_messages_case_idx').on(t.caseId, t.sentAt)],
 );
 
 /** The super admin's verdicts on the team's work (0016_oversight_reviews.sql); append-only. */

@@ -5,7 +5,14 @@ import type { Clock } from '../common/clock';
 import type { Database } from '../db/ports';
 import { chatwootIdentity } from '../integrations/chatwoot';
 
-const KIND: Readonly<Record<string, DonorNotification['kind']>> = { receipt: 'receipt', case_funded: 'funded', disbursed: 'disbursed' };
+const KIND: Readonly<Record<string, DonorNotification['kind']>> = {
+  receipt: 'receipt',
+  case_funded: 'funded',
+  disbursed: 'disbursed',
+  case_closed: 'closed',
+  contributor_message: 'message',
+};
+const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
 /** The signed-in person's own data: profile, inbox, support-chat identity. */
 export class MeQueries {
@@ -49,6 +56,8 @@ export class MeQueries {
         currency: null,
         payee: (row.payload['payee'] as Localized | undefined) ?? null,
         receiptNumber: typeof row.payload['receiptNo'] === 'string' ? row.payload['receiptNo'] : null,
+        text: kind === 'message' ? text(row.payload['body']) : null,
+        videoUrl: kind === 'message' ? text(row.payload['videoUrl']) : null,
         read: row.readAt !== null,
       });
     }

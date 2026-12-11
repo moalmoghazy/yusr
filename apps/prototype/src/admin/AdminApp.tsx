@@ -24,6 +24,7 @@ const SECTIONS: ReadonlyArray<{ key: AdminSection; icon: IconName; anyOf: readon
   { key: 'cases', icon: 'kanban', anyOf: ['cases:read'] },
   { key: 'verification', icon: 'clipboard-check', anyOf: ['cases:read'] },
   { key: 'followups', icon: 'eye', anyOf: ['cases:read'] },
+  { key: 'contributors', icon: 'send', anyOf: ['donors:message'] },
   { key: 'stories', icon: 'book-open', anyOf: ['cases:read'] },
   { key: 'documentRequests', icon: 'file-text', anyOf: ['documents:share'] },
   { key: 'finance', icon: 'banknote', anyOf: ['finance:read'] },
@@ -36,6 +37,7 @@ const SECTIONS: ReadonlyArray<{ key: AdminSection; icon: IconName; anyOf: readon
 ];
 const HUB_PAGE_SECTIONS: ReadonlySet<AdminSection> = new Set<HubPageKey>([
   'followups',
+  'contributors',
   'stories',
   'documentRequests',
   'partners',

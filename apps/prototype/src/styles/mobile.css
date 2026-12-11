@@ -96,7 +96,7 @@
   height: 34px;
   margin-left: -59px;
   border-radius: 999px;
-  background: #000;
+  background: var(--foreground);
 }
 
 .m-app {
@@ -1337,7 +1337,7 @@
   }
 }
 
-/* «تبرعاتي» sections. */
+/* «عطائي» sections. */
 .m-section-head-stack {
   flex-direction: column;
   align-items: flex-start;
@@ -1580,4 +1580,83 @@
 }
 .m-sheet .m-field input {
   font-size: 0.98rem;
+}
+
+/* «آخر تحديثات تبرعاتك» in «عطائي» */
+.m-update {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.m-update-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.m-update-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-foreground);
+}
+.m-update-closed .m-update-icon {
+  background: var(--success-soft, var(--primary-soft));
+  color: var(--success-soft-foreground, var(--primary-soft-foreground));
+}
+.m-update-message .m-update-icon {
+  background: var(--highlight-soft);
+  color: var(--highlight-soft-foreground);
+}
+.m-update-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.m-update-text > span {
+  color: var(--foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.m-update-text small {
+  color: var(--muted-foreground);
+}
+.m-update-video {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.m-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: var(--foreground);
 }
