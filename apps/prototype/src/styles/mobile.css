@@ -1660,3 +1660,11 @@
   border-radius: 16px;
   background: var(--foreground);
 }
+.m-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+}

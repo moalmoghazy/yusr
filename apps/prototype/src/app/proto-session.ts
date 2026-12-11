@@ -58,3 +58,9 @@ export function useProtoSession(): ProtoSession {
     () => EMPTY,
   );
 }
+
+/**
+ * Gifts made in this visit without signing in. The demo's donation history belongs to the demo account, so a
+ * guest sees only these (as the real app shows only the gifts made on that phone), never someone else's.
+ */
+export const guestGifts = new Set<string>();

@@ -24,7 +24,7 @@ import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel }
 import { Icon, type IconName } from '../ui/icons';
 import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
 import { SignInScreen } from './SignIn';
-import { setProtoSession, useProtoSession } from '../app/proto-session';
+import { guestGifts, setProtoSession, useProtoSession } from '../app/proto-session';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
 import { METHOD_ICON, useDonationDraft } from '../web/donation';
 
@@ -185,7 +185,10 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
   const close = useRead((read) => read.cases({ sort: 'closest', limit: 4 }).items);
   const notifications = useRead((read) => read.myNotifications().filter((n) => !n.read).length);
   // The account holder's own name from sign-in; a guest (or an account with no name yet) sees «أهلًا» alone.
-  const accountName = useProtoSession().name;
+  const session = useProtoSession();
+  const accountName = session.name;
+  // A guest has no history here: the impact card and the bell's dot are the signed-in account's.
+  const signedIn = session.phone !== null;
   return (
     <div className="m-screen">
       <header className="m-home-head">
@@ -195,10 +198,10 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
         </div>
         <button type="button" className="m-icon-btn" aria-label={t('portal.notifications')}>
           <Icon name="bell" size={21} />
-          {notifications > 0 && <span className="m-dot" />}
+          {signedIn && notifications > 0 && <span className="m-dot" />}
         </button>
       </header>
-      <ImpactBanner />
+      {signedIn && <ImpactBanner />}
       <button type="button" className="m-search" onClick={onExplore}>
         <Icon name="search" size={18} />
         <span>{t('proto.mobile.search')}</span>
@@ -590,6 +593,7 @@ function DonateSheet({
 
   const pay = () => {
     const response = draft.submit();
+    guestGifts.add(response.donationId);
     if (response.action.type === 'fawry_reference' || response.action.type === 'bank_transfer') {
       onDone(response, true);
       return;
@@ -687,9 +691,8 @@ function DonateSheet({
 /** «اطلب الاطلاع على الوثائق», as on the website: name, WhatsApp and agreement to view only. */
 function DocumentRequestSheet({ slug, onClose }: { slug: string; onClose: () => void }) {
   const { t } = useT();
-  const l = useL();
   const session = useProtoSession();
-  const [name, setName] = useState(session.name ?? l(backend.currentDonor.name) ?? '');
+  const [name, setName] = useState(session.name ?? '');
   const [whatsapp, setWhatsapp] = useState(session.phone ? session.phone.replace(/^\+20/, '0') : '');
   const [agree, setAgree] = useState(false);
   const [sent, setSent] = useState(false);
@@ -823,12 +826,16 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
   const { t, f } = useT();
   const l = useL();
   const now = useNow();
-  const mine = useRead((read) => read.myDonations());
+  const signedIn = useProtoSession().phone !== null;
+  // Signed in: the account's gifts and updates. A guest: only what they gave in this visit, and no updates.
+  const mine = useRead((read) => read.myDonations().filter((donation) => signedIn || guestGifts.has(donation.id)));
   const notifications = useRead((read) =>
-    read
-      .myNotifications()
-      .filter((item) => item.kind !== 'receipt')
-      .sort((a, b) => b.at.localeCompare(a.at)),
+    signedIn
+      ? read
+          .myNotifications()
+          .filter((item) => item.kind !== 'receipt')
+          .sort((a, b) => b.at.localeCompare(a.at))
+      : [],
   );
   const [receipt, setReceipt] = useState<ReceiptCardData | null>(null);
   const [video, setVideo] = useState<{ url: string; title: string } | null>(null);
@@ -874,7 +881,15 @@ function DonationsScreen({ onOpen }: { onOpen: (slug: string) => void }) {
       {video &&
         createPortal(<VideoSheet url={video.url} title={video.title} onClose={() => setVideo(null)} />, document.querySelector('.m-app') ?? document.body)}
 
-      {mine.length === 0 && <p className="m-hint">{t('mobile.donationsPage.empty')}</p>}
+      {!signedIn && (
+        <div className="m-guest">
+          <p className="m-hint">{t('mobile.signIn.guestHint')}</p>
+          <button type="button" className="m-signin-btn" onClick={() => setProtoSession({ phone: null, name: null, skipped: false })}>
+            <Icon name="lock" size={17} /> {t('mobile.signIn.signIn')}
+          </button>
+        </div>
+      )}
+      {signedIn && mine.length === 0 && <p className="m-hint">{t('mobile.donationsPage.empty')}</p>}
 
       {notifications.length > 0 && (
         <DonationsSection title={t('mobile.donationsPage.updates')} count={notifications.length}>
