@@ -25,6 +25,11 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+/**
+ * Pages read the API on every request (cases, partners, stats change in the hub), never at build time: the
+ * build has no API to reach. Until 2026-12-21 the donor cookie read here made this so on its own.
+ */
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const locale = await pageLocale(params);
