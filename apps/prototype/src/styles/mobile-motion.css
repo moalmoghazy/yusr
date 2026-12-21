@@ -542,6 +542,8 @@
 .m-ring svg {
   position: absolute;
   inset: 0;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
   transform: rotate(-90deg);
 }
 
@@ -559,7 +561,6 @@
   stroke-linecap: round;
   stroke-dashoffset: var(--ring-off);
   animation: m-ring 1.4s var(--glide) 0.2s both;
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--primary) 45%, transparent));
 }
 
 @keyframes m-ring {
@@ -573,7 +574,7 @@
 }
 
 .m-ring-stop-b {
-  stop-color: color-mix(in srgb, var(--primary) 45%, var(--highlight));
+  stop-color: color-mix(in srgb, var(--primary) 70%, white);
 }
 
 .m-ring-label b {
