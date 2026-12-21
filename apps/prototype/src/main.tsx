@@ -5,6 +5,7 @@ import './styles/ui.css';
 import './styles/shell.css';
 import './styles/web.css';
 import './styles/mobile.css';
+import './styles/mobile-motion.css';
 import './styles/admin.css';
 import './styles/doc.css';
 import './styles/brand.css';

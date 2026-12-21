@@ -12,7 +12,7 @@ import {
   type DonorNotification,
 } from '@yusr/core';
 import { documentRequestSchema } from '@yusr/core/schemas';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { backend, useRead } from '../app/backend';
 import { useNow } from '../app/clock';
@@ -24,6 +24,7 @@ import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel }
 import { Icon, type IconName } from '../ui/icons';
 import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
 import { SignInScreen } from './SignIn';
+import { CountUp, FlowStrokes, ProgressRing, useCarouselDepth, useScrollVar } from './motion';
 import { clearAppCase, guestGifts, peekAppCase, setProtoSession, useProtoSession } from '../app/proto-session';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
 import { METHOD_ICON, useDonationDraft } from '../web/donation';
@@ -108,6 +109,12 @@ function SignedInApp() {
   const push = (screen: Screen) => setStack((current) => [...current, screen]);
   const pop = () => setStack((current) => current.slice(0, -1));
   const openCase = (slug: string) => push({ kind: 'case', slug });
+  const body = useRef<HTMLDivElement>(null);
+  useScrollVar(body, top ? `push-${stack.length}` : `tab-${tab}`);
+  // Each new screen starts at the top (the stack and the tabs share one scroll area).
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [tab, stack.length]);
 
   const tabs: Array<{ key: Tab; icon: IconName; label: string }> = [
     { key: 'home', icon: 'home', label: t('mobile.tabs.home') },
@@ -120,7 +127,7 @@ function SignedInApp() {
     <div className="m-app">
       <AppSplash />
       <StatusBar />
-      <div className={cx('m-body', !top && 'has-tabbar')}>
+      <div ref={body} className={cx('m-body', !top && 'has-tabbar', top && 'is-pushed')} key={top ? `push-${stack.length}` : `tab-${tab}`}>
         {top?.kind === 'case' && (
           <CaseScreen
             slug={top.slug}
@@ -138,7 +145,8 @@ function SignedInApp() {
         {!top && tab === 'profile' && <ProfileScreen />}
       </div>
       {!top && (
-        <nav className="m-tabbar" aria-label={t('nav.menu')}>
+        <nav className="m-tabbar" aria-label={t('nav.menu')} style={{ '--tab': tabs.findIndex((item) => item.key === tab) } as CSSProperties}>
+          <span className="m-tab-glow" aria-hidden />
           {tabs.map((item) => (
             <button
               key={item.key}
@@ -194,20 +202,30 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
   const accountName = session.name;
   // A guest has no history here: the impact card and the bell's dot are the signed-in account's.
   const signedIn = session.phone !== null;
+  const carousel = useRef<HTMLDivElement>(null);
+  useCarouselDepth(carousel, urgent.length);
   return (
-    <div className="m-screen">
-      <header className="m-home-head">
-        <div>
-          <span className="m-greeting">{t('mobile.greeting')}</span>
-          {accountName && <strong className="m-name">{accountName}</strong>}
-        </div>
-        <button type="button" className="m-icon-btn" aria-label={t('portal.notifications')}>
-          <Icon name="bell" size={21} />
-          {signedIn && notifications > 0 && <span className="m-dot" />}
-        </button>
-      </header>
-      {signedIn && <ImpactBanner />}
-      <button type="button" className="m-search" onClick={onExplore}>
+    <div className="m-screen m-home">
+      <div className="m-hero">
+        <span className="m-aurora" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <FlowStrokes />
+        <header className="m-home-head">
+          <div>
+            <span className="m-greeting">{t('mobile.greeting')}</span>
+            {accountName && <strong className="m-name">{accountName}</strong>}
+          </div>
+          <button type="button" className="m-icon-btn m-press" aria-label={t('portal.notifications')}>
+            <Icon name="bell" size={21} />
+            {signedIn && notifications > 0 && <span className="m-dot" />}
+          </button>
+        </header>
+        {signedIn && <ImpactBanner />}
+      </div>
+      <button type="button" className="m-search m-press" onClick={onExplore}>
         <Icon name="search" size={18} />
         <span>{t('proto.mobile.search')}</span>
       </button>
@@ -219,9 +237,9 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
             {t('proto.mobile.viewAll')}
           </button>
         </div>
-        <div className="m-carousel">
+        <div className="m-carousel" ref={carousel}>
           {urgent.map((item) => (
-            <button key={item.id} type="button" className="m-urgent-card" onClick={() => onOpen(item.slug)}>
+            <button key={item.id} type="button" className="m-urgent-card m-press" onClick={() => onOpen(item.slug)}>
               <span className="m-urgent-cover">
                 <CaseCover category={item.category} seed={item.coverSeed} centered />
                 <span className="m-urgent-chip">
@@ -242,8 +260,8 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
       </section>
 
       <div className="m-chips">
-        {CASE_CATEGORIES.map((category) => (
-          <span key={category} className="m-chip m-chip-tone" data-tone={CATEGORY_META[category].tone}>
+        {CASE_CATEGORIES.map((category, index) => (
+          <span key={category} className="m-chip m-chip-tone m-pop" style={{ '--i': index } as CSSProperties} data-tone={CATEGORY_META[category].tone}>
             <Icon name={categoryIcon(category)} size={15} /> {t(`categories.${category}`)}
           </span>
         ))}
@@ -254,8 +272,8 @@ function HomeScreen({ onOpen, onExplore }: { onOpen: (slug: string) => void; onE
           <h2>{t('mobile.forYou')}</h2>
         </div>
         <div className="m-list">
-          {close.map((item) => (
-            <CaseRow key={item.id} item={item} onOpen={onOpen} />
+          {close.map((item, index) => (
+            <CaseRow key={item.id} item={item} onOpen={onOpen} index={index} />
           ))}
         </div>
       </section>
@@ -352,7 +370,7 @@ function ImpactBanner() {
         </div>
       </div>
       <div className="m-impact-logo" aria-hidden>
-        <ScriptMark height={44} />
+        <ScriptMark height={44} ink="currentColor" />
       </div>
       {sheet &&
         createPortal(
@@ -404,12 +422,12 @@ function SystemShareSheet({ text, url, onClose, onPick }: { text: string; url: s
   );
 }
 
-function CaseRow({ item, onOpen }: { item: CaseSummary; onOpen: (slug: string) => void }) {
+function CaseRow({ item, onOpen, index = 0 }: { item: CaseSummary; onOpen: (slug: string) => void; index?: number }) {
   const { t, f } = useT();
   const l = useL();
   const progress = computeProgress(item.raisedMinor, item.goalMinor);
   return (
-    <button type="button" className="m-row" onClick={() => onOpen(item.slug)}>
+    <button type="button" className="m-row m-press m-reveal" style={{ '--i': Math.min(index, 8) } as CSSProperties} onClick={() => onOpen(item.slug)}>
       <span className="m-row-thumb">
         <CaseCover category={item.category} seed={item.coverSeed} centered />
       </span>
@@ -457,8 +475,8 @@ function ExploreScreen({ onOpen }: { onOpen: (slug: string) => void }) {
       </div>
       <p className="m-count">{t('units.results', { count: page.total })}</p>
       <div className="m-list">
-        {page.items.map((item) => (
-          <CaseRow key={item.id} item={item} onOpen={onOpen} />
+        {page.items.map((item, index) => (
+          <CaseRow key={item.id} item={item} onOpen={onOpen} index={index} />
         ))}
       </div>
     </div>
@@ -473,13 +491,19 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
   const [docsSheet, setDocsSheet] = useState(false);
   if (!item) return null;
   const story = (l(item.story) ?? '').split('\n\n');
+  const progress = computeProgress(item.raisedMinor, item.goalMinor);
   return (
     <div className="m-screen m-case">
+      <div className="m-case-bar" aria-hidden>
+        <strong>{l(item.title)}</strong>
+      </div>
+      <button type="button" className="m-back m-press" onClick={onBack} aria-label={t('common.back')}>
+        <Icon name="back" size={20} />
+      </button>
       <div className="m-case-cover">
-        <CaseCover category={item.category} seed={item.coverSeed} centered />
-        <button type="button" className="m-back" onClick={onBack} aria-label={t('common.back')}>
-          <Icon name="back" size={20} />
-        </button>
+        <span className="m-case-parallax">
+          <CaseCover category={item.category} seed={item.coverSeed} centered />
+        </span>
       </div>
       <div className="m-case-body">
         <div className="m-badges">
@@ -496,7 +520,32 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
         <p className="m-case-meta">
           <RegionLabel code={item.region} /> · <span className="mono">{item.reference}</span>
         </p>
-        <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} donors={item.donorsCount} />
+        <div className="m-goal">
+          <ProgressRing percent={progress.percent}>
+            <b>
+              <CountUp value={Math.round(progress.percent)} format={(n) => f.percent(n)} />
+            </b>
+          </ProgressRing>
+          <dl className="m-goal-stats">
+            <div>
+              <dt>{t('case.raised')}</dt>
+              <dd>
+                <CountUp value={item.raisedMinor} format={(n) => f.money(n, item.currency, { fractionDigits: 0 })} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t('case.remaining')}</dt>
+              <dd>{f.money(progress.remainingMinor, item.currency, { fractionDigits: 0 })}</dd>
+            </div>
+            <div>
+              <dt>{t('case.goal')}</dt>
+              <dd>{f.money(item.goalMinor, item.currency, { fractionDigits: 0 })}</dd>
+            </div>
+            <div className="m-goal-donors">
+              <Icon name="users" size={14} /> {t('units.donors', { count: item.donorsCount })}
+            </div>
+          </dl>
+        </div>
         {item.isUrgent && item.status === 'published' && (
           <div className="m-urgent-line">
             <CountdownChip deadline={item.deadline} />
@@ -555,7 +604,7 @@ function CaseScreen({ slug, onBack, onDone }: { slug: string; onBack: () => void
         createPortal(<DocumentRequestSheet slug={item.slug} onClose={() => setDocsSheet(false)} />, document.querySelector('.m-app') ?? document.body)}
       {item.status === 'published' && (
         <div className="m-cta">
-          <Button block size="lg" icon="heart" onClick={() => setSheet(true)}>
+          <Button block size="lg" icon="heart" className="m-shine" onClick={() => setSheet(true)}>
             {t('case.donateCta')}
           </Button>
         </div>
