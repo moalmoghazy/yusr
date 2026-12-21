@@ -24,7 +24,7 @@ import { categoryIcon, CaseCover, CountdownChip, DonationProgress, RegionLabel }
 import { Icon, type IconName } from '../ui/icons';
 import { ReceiptCelebration, type ReceiptCardData } from './ReceiptCard';
 import { SignInScreen } from './SignIn';
-import { guestGifts, setProtoSession, useProtoSession } from '../app/proto-session';
+import { clearAppCase, guestGifts, peekAppCase, setProtoSession, useProtoSession } from '../app/proto-session';
 import { Avatar, Badge, Button, Segmented, Switch, cx } from '../ui/primitives';
 import { METHOD_ICON, useDonationDraft } from '../web/donation';
 
@@ -98,7 +98,12 @@ function MobileApp() {
 function SignedInApp() {
   const { t } = useT();
   const [tab, setTab] = useState<Tab>('home');
-  const [stack, setStack] = useState<Screen[]>([]);
+  // A case the website sent here («افتح الحالة في التطبيق») opens first, like the real app's yusr://case link.
+  const [stack, setStack] = useState<Screen[]>(() => {
+    const slug = peekAppCase();
+    return slug ? [{ kind: 'case', slug }] : [];
+  });
+  useEffect(() => clearAppCase(), []);
   const top = stack[stack.length - 1];
   const push = (screen: Screen) => setStack((current) => [...current, screen]);
   const pop = () => setStack((current) => current.slice(0, -1));

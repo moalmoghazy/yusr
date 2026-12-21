@@ -186,8 +186,8 @@ function LiveBoard() {
             {l(featured.title)}
           </button>
           <DonationProgress raisedMinor={featured.raisedMinor} goalMinor={featured.goalMinor} currency={featured.currency} size="sm" />
-          <Button block icon="heart" onClick={() => donate(featured)}>
-            {t('case.donateCta')}
+          <Button block icon="smartphone" onClick={() => donate(featured)}>
+            {t('appOnly.cta')}
           </Button>
         </div>
       )}
@@ -323,7 +323,7 @@ function TransparencySection() {
         <div className="transparency-ledger">
           {receipt && <LedgerSnippet reference={receipt} />}
           <div className="pay-block">
-            <h3>{t('landing.paymentsTitle')}</h3>
+            <h3>{t('footer.payWith')}</h3>
             <p>{t('landing.paymentsBody')}</p>
             <PaymentPills />
           </div>

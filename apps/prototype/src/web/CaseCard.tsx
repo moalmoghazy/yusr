@@ -1,4 +1,4 @@
-import { CURRENCY_META, type CaseSummary } from '@yusr/core';
+import type { CaseSummary } from '@yusr/core';
 import { useL, useT } from '../app/i18n';
 import { CaseCover, CategoryBadge, CountdownChip, DonationProgress, RegionLabel } from '../ui/case-ui';
 import { Icon } from '../ui/icons';
@@ -7,7 +7,7 @@ import { Button, cx } from '../ui/primitives';
 export interface CaseCardProps {
   item: CaseSummary;
   onOpen: (slug: string) => void;
-  onDonate: (item: CaseSummary, presetMinor?: number) => void;
+  onDonate: (item: CaseSummary) => void;
   variant?: 'grid' | 'rail';
 }
 
@@ -17,10 +17,9 @@ export interface CaseCardProps {
  * and apps/mobile/src/components/CaseCard.tsx (native).
  */
 export function CaseCard({ item, onOpen, onDonate, variant = 'grid' }: CaseCardProps) {
-  const { t, f } = useT();
+  const { t } = useT();
   const l = useL();
   const open = item.status === 'published';
-  const quick = CURRENCY_META[item.currency].quickAmounts.slice(0, 3);
   const titleId = `case-${item.id}-title`;
 
   return (
@@ -53,18 +52,9 @@ export function CaseCard({ item, onOpen, onDonate, variant = 'grid' }: CaseCardP
         <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} donors={item.donorsCount} size="sm" />
         <div className="case-card-actions">
           {open ? (
-            <>
-              <div className="quick-amounts" role="group" aria-label={t('case.quickDonate')}>
-                {quick.map((amount) => (
-                  <button key={amount} type="button" className="quick-amount" onClick={() => onDonate(item, amount * 100)}>
-                    {f.number(amount)}
-                  </button>
-                ))}
-              </div>
-              <Button size="sm" icon="heart" onClick={() => onDonate(item)}>
-                {t('common.donate')}
-              </Button>
-            </>
+            <Button size="sm" icon="smartphone" block onClick={() => onDonate(item)}>
+              {t('appOnly.cta')}
+            </Button>
           ) : (
             <Button size="sm" variant="soft" icon="receipt" block onClick={() => onOpen(item.slug)}>
               {t('case.transparency')}

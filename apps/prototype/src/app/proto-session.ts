@@ -64,3 +64,18 @@ export function useProtoSession(): ProtoSession {
  * guest sees only these (as the real app shows only the gifts made on that phone), never someone else's.
  */
 export const guestGifts = new Set<string>();
+
+/**
+ * A case the website asked the app to open («افتح الحالة في التطبيق»), as the real site's yusr://case/<slug>
+ * link does. The app opens on it once, then forgets it.
+ */
+let pendingAppCase: string | null = null;
+export function openCaseInApp(slug: string): void {
+  pendingAppCase = slug;
+}
+export function peekAppCase(): string | null {
+  return pendingAppCase;
+}
+export function clearAppCase(): void {
+  pendingAppCase = null;
+}

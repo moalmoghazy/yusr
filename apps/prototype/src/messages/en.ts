@@ -55,6 +55,7 @@ export const protoEn: Widen<typeof protoAr> = {
       webhook: 'Gateway webhook received — entry posted to the ledger',
       pendingSaved: 'We saved your gift pending payment. Find it under “My giving”.',
       goToPortal: 'Go to My giving',
+      openApp: 'Open the app in this preview',
       receiptTitle: 'Receipt {number}',
       fundedAlready: 'This case is complete — follow the payouts under Transparency',
       submitSuccessAdmin: 'You’ll now find it in the control hub under “Under review”.',

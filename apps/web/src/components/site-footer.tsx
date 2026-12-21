@@ -1,8 +1,8 @@
 import type { Locale, PaymentMethod } from '@yusr/core';
-import { brand } from '@yusr/theme';
-import { Icon, Logo, PaymentMark, StoreBadge, STORE_GLYPHS, textFor, type IconName, type PaymentMarkName, type StoreName } from '@yusr/ui';
+import { Icon, Logo, PaymentMark, textFor, type IconName, type PaymentMarkName } from '@yusr/ui';
 import Link from 'next/link';
 import { href } from '@/lib/i18n';
+import { StoreBadges } from './get-app';
 
 /**
  * «الدفع متاح عبر»: each way to pay, with its service's mark. `logo` is the service's own artwork the owner
@@ -92,21 +92,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <PaymentMethods locale={locale} />
       </div>
-      <div className="border-t border-border">
+      <div id="get-app" className="scroll-mt-28 border-t border-border">
         <div className="container-page flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
-          <h2 className="font-bold text-foreground">{t('footer.getApp')}</h2>
-          <ul className="flex flex-wrap gap-3">
-            {(Object.keys(STORE_GLYPHS) as StoreName[]).map((store) => (
-              <li key={store}>
-                <StoreBadge
-                  store={store}
-                  name={t(`footer.stores.${store}`)}
-                  caption={t(brand.apps[store] ? 'footer.stores.downloadOn' : 'footer.stores.soonOn')}
-                  href={brand.apps[store]}
-                />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-1">
+            <h2 className="font-bold text-foreground">{t('footer.getApp')}</h2>
+            <p className="text-sm text-muted-foreground">{t('appOnly.footerBody')}</p>
+          </div>
+          <StoreBadges locale={locale} />
         </div>
       </div>
       <div className="border-t border-border">

@@ -474,7 +474,7 @@ function LiveBoard({ locale, feed, featured, now }: { locale: Locale; feed: Live
                 <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} locale={locale} size="sm" />
                 <Link href={href(locale, `/cases/${item.slug}#donate`)} className={buttonClasses({ block: true, className: 'mt-auto' })}>
                   <Icon name="heart" size={17} />
-                  {t('case.donateCta')}
+                  {t('appOnly.cta')}
                 </Link>
               </div>
             ))}

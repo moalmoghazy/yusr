@@ -8,10 +8,11 @@ import { NavLink } from './nav-link';
 import { WritingLogo } from './writing-logo';
 
 /**
- * `donor`: the signed-in donor's name, or null; the account link reads «عطائي» or «تسجيل الدخول».
+ * Since 2026-12-21 the website only shows cases and policies; giving, receipts and «عطائي» live in the app,
+ * so the header's one button sends people to the app's store links (the footer's «حمّل تطبيق يُسر»).
  * No light/dark switch: the website is light only (2026-12-10).
  */
-export function SiteHeader({ locale, donor }: { locale: Locale; donor: { name: string } | null }) {
+export function SiteHeader({ locale }: { locale: Locale }) {
   const { t } = textFor(locale);
   const links = [
     { href: href(locale), label: t('nav.home'), exact: true },
@@ -44,18 +45,10 @@ export function SiteHeader({ locale, donor }: { locale: Locale; donor: { name: s
           <span aria-hidden className="hidden md:block md:grow" />
           <div className="flex items-center gap-1.5">
             <LocaleSwitch locale={locale} label={t('nav.switchLanguage')} />
-            <Link
-              href={href(locale, '/account')}
-              aria-label={donor ? t('nav.account') : t('common.signIn')}
-              className={buttonClasses({ variant: 'outline', size: 'sm', className: 'max-sm:size-9 max-sm:px-0' })}
-            >
-              <Icon name="user" size={16} />
-              <span className="max-sm:sr-only">{donor ? t('nav.account') : t('common.signIn')}</span>
-            </Link>
-            <Link href={href(locale, '/cases')} className={buttonClasses({ size: 'sm', className: 'max-sm:hidden' })}>
-              <Icon name="heart" size={16} />
-              {t('common.donateNow')}
-            </Link>
+            <a href="#get-app" className={buttonClasses({ size: 'sm' })}>
+              <Icon name="download" size={16} />
+              {t('appOnly.getApp')}
+            </a>
           </div>
         </div>
         <nav aria-label={t('nav.menu')} className="-mt-1 flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] md:hidden">

@@ -2971,3 +2971,50 @@ html[lang='en'] .hero-title {
     padding: 14px;
   }
 }
+
+/* ------------------------------------------------------------------ Give in the app (site is display-only) */
+.app-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app-panel-title {
+  font-size: 1.05rem;
+}
+
+.app-panel-body {
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.app-panel-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.qr-code {
+  flex: none;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.qr-code path {
+  fill: #000;
+}
+
+.app-panel-stores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 600;
+}

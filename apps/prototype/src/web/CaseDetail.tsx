@@ -1,4 +1,4 @@
-import { CURRENCY_META, computeProgress, parseAmountInput, toMinor, type CaseDetail, type TimelineKind } from '@yusr/core';
+import { computeProgress, type CaseDetail, type TimelineKind } from '@yusr/core';
 import { useState } from 'react';
 import { useRead } from '../app/backend';
 import { useNow } from '../app/clock';
@@ -7,7 +7,7 @@ import { usePrototype } from '../app/prefs';
 import { CaseCover, CategoryBadge, CountdownBlocks, DonationProgress, RegionLabel, VerifiedBadge, ZakatBadge } from '../ui/case-ui';
 import { Icon, type IconName } from '../ui/icons';
 import { Avatar, Badge, Button, CopyButton, EmptyState, Tabs, cx } from '../ui/primitives';
-import { useDonate } from './WebApp';
+import { AppPanel } from './GetApp';
 
 type CaseTab = 'story' | 'verification' | 'documents' | 'transparency' | 'updates' | 'donors';
 
@@ -101,40 +101,16 @@ export function CaseDetailPage({ slug, initialTab }: { slug: string; initialTab?
 }
 
 function DonatePanel({ item, onTransparency }: { item: CaseDetail; onTransparency: () => void }) {
-  const { t, f } = useT();
-  const donate = useDonate();
-  const [custom, setCustom] = useState('');
+  const { t } = useT();
   const progress = computeProgress(item.raisedMinor, item.goalMinor);
-  const quick = CURRENCY_META[item.currency].quickAmounts;
-  const customMajor = parseAmountInput(custom);
   return (
     <div className="donate-panel">
       <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} donors={item.donorsCount} size="lg" />
       {item.isUrgent && item.status === 'published' && <CountdownBlocks deadline={item.deadline} />}
       {item.status === 'published' ? (
         <>
-          <div className="panel-amounts" role="group" aria-label={t('case.quickDonate')}>
-            {quick.map((amount) => (
-              <button key={amount} type="button" className="amount-tile amount-tile-sm" onClick={() => donate(item, amount * 100)}>
-                <strong>{f.number(amount)}</strong>
-                <small>{f.currencyLabel(item.currency)}</small>
-              </button>
-            ))}
-          </div>
-          <div className="panel-custom">
-            <input
-              className="input"
-              inputMode="decimal"
-              placeholder={t('donate.customAmount')}
-              value={custom}
-              onChange={(event) => setCustom(event.target.value)}
-              aria-label={t('donate.customAmount')}
-            />
-            <span className="amount-suffix">{f.currencyLabel(item.currency)}</span>
-          </div>
-          <Button size="lg" block icon="heart" onClick={() => donate(item, customMajor ? toMinor(customMajor, item.currency) : undefined)}>
-            {t('case.donateCta')}
-          </Button>
+          <h3 className="app-panel-title">{t('appOnly.title')}</h3>
+          <AppPanel item={item} />
           <p className="panel-note">
             <Icon name="landmark" size={14} /> {t('case.paidDirectly')}
           </p>

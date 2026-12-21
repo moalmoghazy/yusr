@@ -19,14 +19,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { DonatePanel } from '@/components/donate-panel';
 import { DocumentRequestDialog, RequestDocumentsButton } from '@/components/document-request';
+import { DonateInApp } from '@/components/get-app';
 import { ShareCase } from '@/components/share-case';
 import { catalog } from '@/lib/api';
 import { href, isLocale } from '@/lib/i18n';
 import { OG_IMAGE } from '@/lib/og';
 import { requestOrigin } from '@/lib/origin';
-import { one } from '@/lib/page';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -53,11 +52,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 const DISBURSEMENT_TONE: Record<DisbursementStatus, BadgeTone> = { planned: 'neutral', approved: 'info', paid: 'success' };
 
-export default async function CasePage({ params, searchParams }: { params: Params; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function CasePage({ params }: { params: Params }) {
   const { locale, item } = await load(params);
   const { t, f, l } = textFor(locale);
   const open = item.status === 'published';
-  const presetMinor = Number(one((await searchParams)['amount'])) || null;
   const plannedMinor = item.disbursements.reduce((sum, line) => sum + line.amountMinor, 0);
   const caseUrl = `${await requestOrigin()}/${locale}/cases/${item.slug}`;
 
@@ -216,7 +214,7 @@ export default async function CasePage({ params, searchParams }: { params: Param
         <section id="donate" aria-labelledby="donate-title" className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-md">
           <div className="flex items-center justify-between gap-2">
             <h2 id="donate-title" className="text-lg font-bold">
-              {t('donate.title')}
+              {open ? t('appOnly.title') : t('donate.title')}
             </h2>
             {item.isUrgent && open && <CountdownBadge deadline={item.deadline} locale={locale} initialNow={Date.now()} />}
           </div>
@@ -230,15 +228,7 @@ export default async function CasePage({ params, searchParams }: { params: Param
             size="lg"
           />
           {open ? (
-            <DonatePanel
-              locale={locale}
-              caseId={item.id}
-              currency={item.currency}
-              zakatEligible={item.zakatEligible}
-              initialAmountMinor={presetMinor}
-              attemptKey={crypto.randomUUID()}
-              remainingMinor={Math.max(0, item.goalMinor - item.raisedMinor)}
-            />
+            <DonateInApp locale={locale} slug={item.slug} url={caseUrl} />
           ) : (
             <Link href="#transparency" className={buttonClasses({ variant: 'soft', block: true })}>
               <Icon name="receipt" size={17} />

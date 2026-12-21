@@ -56,6 +56,7 @@ export const protoAr = {
       webhook: 'وصل إشعار البوابة (webhook) — سُجّل القيد في الدفتر',
       pendingSaved: 'حفظنا تبرعك بانتظار الدفع. ستجده في «عطائي».',
       goToPortal: 'اذهب إلى عطائي',
+      openApp: 'افتح التطبيق في المعاينة',
       receiptTitle: 'إيصال رقم {number}',
       fundedAlready: 'هذه الحالة مكتملة — تابع الصرف في قسم الشفافية',
       submitSuccessAdmin: 'ستجدها الآن في لوحة التحكم ضمن «قيد المراجعة».',

@@ -9,7 +9,6 @@ import { PageLoading } from '@/components/page-loading';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { WhatsAppButton } from '@/components/whatsapp-button';
-import { currentDonor } from '@/lib/api';
 import { siteUrl } from '@/lib/env';
 import { OG_IMAGE } from '@/lib/og';
 import { pageLocale, type LocaleParams } from '@/lib/page';
@@ -66,7 +65,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {t('a11y.skipToContent')}
         </a>
         {site.demo && <DemoBanner locale={locale} />}
-        <SiteHeader locale={locale} donor={await currentDonor()} />
+        <SiteHeader locale={locale} />
         {/* In a public demo, stream a loading state at once while the (possibly sleeping) API wakes up.
             A real deployment renders pages whole, so missing pages keep their 404 status. */}
         <main id="main">{site.demo ? <Suspense fallback={<PageLoading locale={locale} />}>{children}</Suspense> : children}</main>

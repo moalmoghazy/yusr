@@ -586,7 +586,7 @@ export const en: Messages = {
         items: {
           how: {
             q: 'How do I donate?',
-            a: 'Choose a case, enter the amount you want to give, and pay by card, wallet, InstaPay or Fawry. Your confirmation and receipt arrive as soon as the payment goes through.',
+            a: 'You give in the Yusr app: get it from your phone’s store, choose a case, enter the amount and pay by card, wallet, InstaPay or Fawry. Your confirmation and receipt arrive as soon as the payment goes through. The website only shows cases, their documents and our policies.',
           },
           fee: {
             q: 'Why is a case’s goal higher than what the association asked for?',
@@ -594,11 +594,11 @@ export const en: Messages = {
           },
           paymentFees: {
             q: 'What are payment fees?',
-            a: 'The payment gateway deducts a small fee from each payment. You can choose to add it at checkout so your gift arrives in full.',
+            a: 'The payment gateway deducts a small fee from each payment. You can choose to add it when you pay in the app so your gift arrives in full.',
           },
           guest: {
             q: 'Do I need an account to donate?',
-            a: 'No. A mobile number or email for your receipt is enough. «My giving» keeps all your gifts and receipts in one place if you want it.',
+            a: 'No. You can give in the app without signing in; a mobile number or email for your receipt is enough. Sign in with your number and «My giving» keeps your gifts, receipts and case news in one place.',
           },
           funded: {
             q: 'What happens when a case is fully funded?',
@@ -623,7 +623,7 @@ export const en: Messages = {
           },
           report: {
             q: 'I doubt a case, or a page is pretending to be Yusr. What should I do?',
-            a: 'Message us right away with a link to the case or page. We review every report and pause the case while we check if needed. Yusr only collects donations through its own website and app.',
+            a: 'Message us right away with a link to the case or page. We review every report and pause the case while we check if needed. Yusr only collects donations through its official app; its website takes no payments.',
           },
         },
       },
@@ -632,7 +632,7 @@ export const en: Messages = {
         items: {
           eligible: {
             q: 'Can I give my zakat here?',
-            a: 'Yes, to cases marked «Zakat eligible». The association sets this mark according to its religious reference, and you choose «Zakat» as the gift type at checkout.',
+            a: 'Yes, to cases marked «Zakat eligible». The association sets this mark according to its religious reference, and you choose «Zakat» as the gift type when you pay in the app.',
           },
           find: {
             q: 'How do I find zakat-eligible cases?',
@@ -640,7 +640,7 @@ export const en: Messages = {
           },
           ineligible: {
             q: 'What if I choose «Zakat» for a case that doesn’t accept it?',
-            a: 'Checkout won’t accept it and will ask you to choose «Sadaqah» or another case, so zakat never goes where it isn’t due.',
+            a: 'The app won’t accept it and will ask you to choose «Sadaqah» or another case, so zakat never goes where it isn’t due.',
           },
         },
       },
@@ -649,7 +649,7 @@ export const en: Messages = {
         items: {
           when: {
             q: 'When do I get my receipt?',
-            a: 'As soon as the payment goes through, by the mobile number or email you entered. If you’re signed in, it’s also in «My giving» at any time.',
+            a: 'As soon as the payment goes through, by the mobile number or email you entered. If you’re signed in to the app, it’s also in «My giving» at any time.',
           },
           whyPartner: {
             q: 'Why is the receipt from an association and not from Yusr?',
@@ -687,7 +687,7 @@ export const en: Messages = {
         items: {
           signIn: {
             q: 'How do I sign in?',
-            a: 'From «Sign in» at the top of the page, with your mobile number and a code we text you. There is no password.',
+            a: 'In the Yusr app, with your mobile number and a code we text you. There is no password, and no accounts on the website.',
           },
           anonymous: {
             q: 'Will people see my name?',
@@ -753,8 +753,8 @@ export const en: Messages = {
         title: 'What we collect',
         points: {
           donate:
-            'When you give: your name if you enter it, your mobile number or email for the receipt, the amount, the case and the gift type, and whether to show your name. You enter card details on the payment gateway’s page, and they never reach us.',
-          account: 'When you sign in to «My giving»: your mobile number and name. We don’t use passwords; you sign in with a one-time code.',
+            'When you give in the app: your name if you enter it, your mobile number or email for the receipt, the amount, the case and the gift type, and whether to show your name. You enter card details on the payment gateway’s page inside the app, and they never reach us. The website itself takes no payments.',
+          account: 'When you sign in to «My giving» in the app: your mobile number and name. We don’t use passwords; you sign in with a one-time code.',
           auto: 'Automatically: IP address, device and browser type, to protect the platform from fraud and abuse.',
           beneficiaries:
             'From associations, about beneficiaries: case details and documents, and the national ID encrypted, with the beneficiary’s written consent collected by the association.',
@@ -802,7 +802,7 @@ export const en: Messages = {
       cookies: {
         title: 'Cookies',
         points: {
-          essential: 'For now we use only essential cookies: to remember your language, keep you signed in to «My giving», and secure payments.',
+          essential: 'The website uses only essential cookies: to remember your language and keep pages secure.',
           ads: 'We don’t use advertising cookies. If we add analytics cookies, we will ask for your consent first.',
         },
       },
@@ -1426,7 +1426,7 @@ export const en: Messages = {
       title: 'Sent messages',
       intro: 'Demo only: every message the platform sent or would have sent — receipt, case funded, payout, case closed. Recipients are masked.',
       demoOnly: 'This page is available in the demo only.',
-      empty: 'No messages yet. Give to a case on the website, or close a funded case, then refresh.',
+      empty: 'No messages yet. Give to a case in the app, or close a funded case, then refresh.',
       when: 'When',
       channel: 'Channel',
       recipient: 'Recipient',
@@ -1727,6 +1727,19 @@ export const en: Messages = {
     SERVICE_UNAVAILABLE: 'We couldn’t reach Yusr’s servers. Please try again shortly',
     generic: 'Something unexpected happened',
   },
+  appOnly: {
+    footerBody: 'Give to cases in the Yusr app, and follow your receipts and payouts under “My giving”.',
+    title: 'Give in the Yusr app',
+    caseBody:
+      'Giving to this case happens in the Yusr app: choose the amount and how to pay, and get the receipt, the proof of payout and the case’s news on your phone.',
+    openInApp: 'Open this case in the app',
+    scan: 'Scan the code with your phone’s camera to open this case in the app.',
+    qrLabel: 'QR code that opens this case in the Yusr app',
+    noApp: 'Don’t have the app yet?',
+    cta: 'Give in the app',
+    getApp: 'Get the app',
+    accountMoved: 'Your gifts, their receipts and payout updates are now under “My giving” in the Yusr app. Sign in there with your mobile number.',
+  },
   footer: {
     about: 'About Yusr',
     aboutBody: 'A platform presenting field-verified cases from partner associations, and following every payout to the institution.',
@@ -1738,7 +1751,7 @@ export const en: Messages = {
     privacy: 'Privacy',
     rights: '© {year} Yusr. All rights reserved.',
     getApp: 'Get the Yusr app',
-    payWith: 'Pay with',
+    payWith: 'Pay in the app with',
     paymob: 'Paymob',
     stores: {
       downloadOn: 'Download on',
