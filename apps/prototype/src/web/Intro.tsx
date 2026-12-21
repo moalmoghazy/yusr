@@ -148,7 +148,7 @@ export function IntroHome() {
               <ul>
                 {[...partners, ...partners].map((partner, index) => (
                   <li key={`${partner.id}-${index}`} aria-hidden={index >= partners.length || undefined}>
-                    <PartnerLogo partner={partner} size={56} />
+                    <PartnerLogo partner={partner} size={46} />
                     <span>
                       <strong>{partner.name}</strong>
                       <small>

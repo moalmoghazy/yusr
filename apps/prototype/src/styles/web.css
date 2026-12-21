@@ -3339,10 +3339,11 @@ html[lang='en'] .hero-title {
 }
 .intro-marquee strong {
   white-space: nowrap;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 .intro-marquee small {
   color: var(--muted-foreground);
+  font-size: 0.8rem;
 }
 @keyframes intro-marquee {
   to {

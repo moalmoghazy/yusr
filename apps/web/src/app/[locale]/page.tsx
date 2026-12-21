@@ -219,30 +219,30 @@ function PartnersMarquee({ locale, partners }: { locale: Locale; partners: Publi
                 <PartnerCardButton partnerId={partner.id} label={t('landing.partners.open', { name: partner.name })} repeat={index >= partners.length}>
                   <span className="relative shrink-0">
                     {partner.isNew && <span className="partners-new">{t('landing.partners.new')}</span>}
-                    <span className="partners-logo grid size-21 place-items-center overflow-hidden rounded-[1.4rem] border border-border bg-white">
+                    <span className="partners-logo grid size-15 place-items-center overflow-hidden rounded-[1.1rem] border border-border bg-white">
                       {partner.logoVersion ? (
                         // eslint-disable-next-line @next/next/no-img-element -- a tiny logo from our own route; next/image adds nothing here
                         <img
                           src={`/partner-logos/${encodeURIComponent(partner.id)}?v=${partner.logoVersion}`}
                           alt=""
-                          width={84}
-                          height={84}
+                          width={60}
+                          height={60}
                           loading="lazy"
                           decoding="async"
                           className="size-full object-contain"
                         />
                       ) : (
-                        <span aria-hidden className="font-display text-[1.875rem] font-bold text-primary">
+                        <span aria-hidden className="font-display text-[1.375rem] font-bold text-primary">
                           {partnerInitial(partner.name)}
                         </span>
                       )}
                     </span>
                   </span>
-                  <span className="partners-text flex min-w-0 flex-col gap-1">
-                    <span className="whitespace-nowrap text-[1.5rem] font-bold leading-snug" dir="auto">
+                  <span className="partners-text flex min-w-0 flex-col gap-0.5">
+                    <span className="whitespace-nowrap text-[1.1rem] font-bold leading-snug" dir="auto">
                       {partner.name}
                     </span>
-                    <span className="whitespace-nowrap text-[1.125rem] text-muted-foreground">
+                    <span className="whitespace-nowrap text-sm text-muted-foreground">
                       {t('landing.partners.registration')}{' '}
                       <span dir="ltr" className="font-mono">
                         {partner.registrationNumber}
