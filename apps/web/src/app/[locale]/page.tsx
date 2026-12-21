@@ -55,6 +55,10 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                 <Icon name="send" size={18} />
                 {t('intro.submitCta')}
               </Link>
+              <a href="#get-app" className={buttonClasses({ size: 'lg', className: 'lift glass-on-aurora text-white hover:bg-white/20' })}>
+                <Icon name="download" size={18} />
+                {t('intro.appCta')}
+              </a>
             </div>
           </div>
           <div className="aurora-rise aurora-rise-3 flex flex-col items-center gap-6">

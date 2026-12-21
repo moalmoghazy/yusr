@@ -8,6 +8,7 @@ import { usePrototype } from '../app/prefs';
 import { ScriptMark } from '../ui/brand';
 import { Icon, type IconName } from '../ui/icons';
 import { Button, cx } from '../ui/primitives';
+import { useDonate } from './WebApp';
 
 /**
  * The website since 2026-12-21, as on the real site (apps/web): an introduction to Yusr in the app's design
@@ -76,6 +77,7 @@ function PartnerLogo({ partner, size = 64 }: { partner: PublicPartner; size?: nu
 export function IntroHome() {
   const { t, f } = useT();
   const { goWeb } = usePrototype();
+  const donate = useDonate();
   const stats = useRead((read) => read.stats());
   const partners = usePartners();
   const numbers: Array<[IconName, string, string]> = [
@@ -111,6 +113,9 @@ export function IntroHome() {
               </Button>
               <Button size="lg" icon="send" className="lift glass-btn" onClick={() => goWeb({ page: 'submit' })}>
                 {t('intro.submitCta')}
+              </Button>
+              <Button size="lg" icon="download" className="lift glass-btn" onClick={() => donate()}>
+                {t('intro.appCta')}
               </Button>
             </div>
           </div>

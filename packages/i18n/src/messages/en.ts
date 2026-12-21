@@ -1732,8 +1732,9 @@ export const en: Messages = {
   intro: {
     heroTitle: 'Giving that arrives in full, through associations that know their people',
     heroBody:
-      'Yusr is an Egyptian platform for the cases of partner associations registered with the Ministry of Social Solidarity. The association verifies each case in the field and pays it out; Yusr follows up after payout as an independent third party. Giving happens in the Yusr app.',
+      'Yusr is an Egyptian platform for the cases of charities registered with the Ministry of Social Solidarity. The association verifies each case in the field, and Yusr follows up after payout.',
     submitCta: 'Submit a case for your association',
+    appCta: 'Get the app to make your first gift',
     pillarsTitle: 'Why Yusr?',
     pillarsBody: 'Three commitments behind every case you see in the Yusr app.',
     pillars: {
