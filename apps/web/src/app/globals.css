@@ -257,17 +257,6 @@ html[lang='ar'] .font-wordmark {
   }
 }
 
-/* ------------------------------------------------------------------ The logo in rings («من نحن؟») */
-.logo-ring {
-  fill: none;
-  stroke: color-mix(in oklab, var(--primary) 22%, transparent);
-  stroke-width: 0.6;
-}
-.logo-ring-2 {
-  stroke: color-mix(in oklab, var(--highlight) 45%, transparent);
-  stroke-dasharray: 2 3;
-}
-
 /* ------------------------------------------------------------------ «شركاء يُسر» (home hero)
    One long row of partner logos drifting left to right, in both languages. The list holds the same
    pass twice and moves by exactly one pass (-50% → 0), so the loop has no seam; items are spaced with
