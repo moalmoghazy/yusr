@@ -306,8 +306,8 @@
 }
 
 .m-urgent-cover .case-cover {
-  /* the icon sits higher, clear of the soft edge below */
-  transform: translateX(calc(var(--d) * 14%)) translateY(-4%) scale(0.92);
+  /* the cover fills the card edge to edge; the soft edge below is short, so it stays clear of the icon */
+  transform: translateX(calc(var(--d) * 7%)) scale(1.18);
   transition: transform 0.25s var(--glide);
 }
 
@@ -315,7 +315,7 @@
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 24%;
+  height: 20%;
   /* the cover melts into the card's white instead of ending on a hard line */
   background: linear-gradient(to top, var(--card) 0%, color-mix(in srgb, var(--card) 70%, transparent) 35%, transparent 100%);
   backdrop-filter: blur(5px);
