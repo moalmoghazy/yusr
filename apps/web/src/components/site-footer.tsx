@@ -1,21 +1,21 @@
 import type { Locale, PaymentMethod } from '@yusr/core';
-import { Icon, Logo, textFor, type IconName } from '@yusr/ui';
+import { Icon, Logo, PaymentMark, textFor, type IconName } from '@yusr/ui';
 import Link from 'next/link';
 import { href } from '@/lib/i18n';
 import { StoreBadges } from './get-app';
 
 /**
- * «الدفع متاح عبر»: each way to pay, drawn as a line mark from the shared icon set (packages/ui icons.ts),
- * in Yusr's turquoise like the rest of the site.
+ * «الدفع متاح عبر»: each way to pay as a plain icon that says what it is (a card, a wallet, a bill…),
+ * in Yusr's turquoise. Apple Pay keeps Apple's own logo, as on the App Store badge.
  */
-const PAYMENT_METHODS: ReadonlyArray<{ key: PaymentMethod | 'paymob'; icon: IconName }> = [
+const PAYMENT_METHODS: ReadonlyArray<{ key: PaymentMethod | 'paymob'; icon: IconName | 'apple' }> = [
   { key: 'card', icon: 'credit-card' },
-  { key: 'vodafone_cash', icon: 'pay-vodafone' },
-  { key: 'instapay', icon: 'pay-instapay' },
-  { key: 'fawry', icon: 'pay-fawry' },
-  { key: 'apple_pay', icon: 'pay-apple' },
-  { key: 'mada', icon: 'pay-mada' },
-  { key: 'paymob', icon: 'pay-paymob' },
+  { key: 'vodafone_cash', icon: 'wallet' },
+  { key: 'instapay', icon: 'zap' },
+  { key: 'fawry', icon: 'receipt' },
+  { key: 'apple_pay', icon: 'apple' },
+  { key: 'mada', icon: 'landmark' },
+  { key: 'paymob', icon: 'banknote' },
 ];
 
 /** Under the footer's columns, across its whole width: the ways to pay share the row equally. */
@@ -32,7 +32,7 @@ function PaymentMethods({ locale }: { locale: Locale }) {
             key={key}
             className="group flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary/30"
           >
-            <Icon name={icon} size={17} className="text-primary" />
+            {icon === 'apple' ? <PaymentMark name="apple_pay" size={17} /> : <Icon name={icon} size={17} className="text-primary" />}
             {key === 'paymob' ? t('footer.paymob') : t(`payment.methods.${key}`)}
           </li>
         ))}

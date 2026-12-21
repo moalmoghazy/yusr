@@ -122,38 +122,6 @@ export const ICON_NODES = {
     ['rect', { x: '3', y: '5', width: '18', height: '14', rx: '2' }],
     ['path', { d: 'M3 10h18M7 15h3' }],
   ],
-  // Payment services as line marks in the icon set's own style (the website footer). Simplified
-  // drawings that echo each service's logo; not the services' official artwork.
-  'pay-vodafone': [
-    ['circle', { cx: '12', cy: '12', r: '9' }],
-    ['path', { d: 'M15.5 7.2c-3.6.2-6.3 2.6-6.3 5.9a2.9 2.9 0 1 0 2.9-2.9' }],
-  ],
-  'pay-instapay': [
-    ['path', { d: 'M4.5 10v8M4.5 6.5v.01' }],
-    ['path', { d: 'm9 7 5 5-5 5M14.5 7l5 5-5 5' }],
-  ],
-  'pay-fawry': [
-    ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '5' }],
-    ['path', { d: 'M7 16.5c3.8-.6 6.6-2.7 9-6.5' }],
-    ['path', { d: 'M12.6 9.6 16 10l.4 3.4' }],
-  ],
-  'pay-apple': [
-    [
-      'path',
-      {
-        d: 'M12 20.9c1.5 0 2.7 1.1 4 1.1 3 0 6-8 6-12.2A4.9 4.9 0 0 0 17 5c-2.2 0-4 1.4-5 2-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.2 0 2.5-1.1 4-1.1Z',
-      },
-    ],
-    ['path', { d: 'M10 2c1 .5 2 2 2 5' }],
-  ],
-  'pay-mada': [
-    ['rect', { x: '3', y: '6', width: '18', height: '5', rx: '2.5' }],
-    ['rect', { x: '3', y: '13', width: '18', height: '5', rx: '2.5' }],
-  ],
-  'pay-paymob': [
-    ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '5' }],
-    ['path', { d: 'M9.5 17.5v-10h3.3a2.8 2.8 0 0 1 0 5.6H9.5' }],
-  ],
   smartphone: [
     ['rect', { x: '7', y: '2.5', width: '10', height: '19', rx: '2.5' }],
     ['path', { d: 'M11 18.5h2' }],
