@@ -190,12 +190,6 @@ export function IntroHome() {
 
       <section className="section">
         <div className="container">
-          <div className="section-head">
-            <div>
-              <h2>{t('intro.doorsTitle')}</h2>
-              <p>{t('intro.doorsBody')}</p>
-            </div>
-          </div>
           <div className="intro-doors">
             <article className="aurora-band intro-door reveal lift">
               <Aurora />

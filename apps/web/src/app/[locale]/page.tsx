@@ -136,8 +136,7 @@ function Pillars({ locale }: { locale: Locale }) {
 function Doors({ locale }: { locale: Locale }) {
   const { t } = textFor(locale);
   return (
-    <section className="container-page pb-6" aria-labelledby="doors-title">
-      <SectionHead id="doors-title" title={t('intro.doorsTitle')} body={t('intro.doorsBody')} />
+    <section className="container-page pt-12 pb-6">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <article className="aurora-hero reveal lift flex flex-col items-start gap-4 p-7 md:p-9">
           <AuroraBackdrop />

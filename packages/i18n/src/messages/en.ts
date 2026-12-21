@@ -1750,8 +1750,6 @@ export const en: Messages = {
         body: 'Gifts go straight to the association’s account, and we follow up as an independent third party until the help arrives, with a receipt.',
       },
     },
-    doorsTitle: 'For associations',
-    doorsBody: 'Two ways in, depending on where your association stands with Yusr.',
     joinTitle: 'Not a partner yet?',
     joinBody: 'Ask to join: we call you, check your registration and sign the contract, then your association gets its «Yusr code».',
     submitTitle: 'An active partner?',
