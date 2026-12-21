@@ -313,9 +313,20 @@
 .m-urgent-cover::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--card) 70%, transparent), transparent 55%);
+  inset: auto 0 0;
+  height: 42%;
+  /* the cover melts into the card's white instead of ending on a hard line */
+  background: linear-gradient(to top, var(--card) 0%, color-mix(in srgb, var(--card) 70%, transparent) 35%, transparent 100%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(to top, black 30%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 30%, transparent);
   pointer-events: none;
+}
+
+.m-urgent-body {
+  margin-top: -14px;
+  position: relative;
 }
 
 .m-urgent-chip .countdown,
