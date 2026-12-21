@@ -1,27 +1,21 @@
 import type { Locale, PaymentMethod } from '@yusr/core';
-import { Icon, Logo, PaymentMark, textFor, type IconName, type PaymentMarkName } from '@yusr/ui';
+import { Icon, Logo, textFor, type IconName } from '@yusr/ui';
 import Link from 'next/link';
 import { href } from '@/lib/i18n';
 import { StoreBadges } from './get-app';
 
 /**
- * «الدفع متاح عبر»: each way to pay, with its service's mark. `logo` is the service's own artwork the owner
- * supplied (public/payment-logos, width/height in px at 20px tall, and its corner rounding); `mark` is a
- * drawn @yusr/ui mark. Both are tinted to Yusr's green at rest and show their real colours on hover.
+ * «الدفع متاح عبر»: each way to pay, drawn as a line mark from the shared icon set (packages/ui icons.ts),
+ * in Yusr's turquoise like the rest of the site.
  */
-const PAYMENT_METHODS: ReadonlyArray<{
-  key: PaymentMethod | 'paymob';
-  icon?: IconName;
-  mark?: PaymentMarkName;
-  logo?: { src: string; width: number; round: string };
-}> = [
+const PAYMENT_METHODS: ReadonlyArray<{ key: PaymentMethod | 'paymob'; icon: IconName }> = [
   { key: 'card', icon: 'credit-card' },
-  { key: 'vodafone_cash', logo: { src: '/payment-logos/vodafone.png', width: 20, round: 'rounded-full' } },
-  { key: 'instapay', logo: { src: '/payment-logos/instapay.png?v=2', width: 20, round: 'rounded-[5px] ring-1 ring-border' } },
-  { key: 'fawry', logo: { src: '/payment-logos/fawry.png', width: 20, round: 'rounded-[5px]' } },
-  { key: 'apple_pay', mark: 'apple_pay' },
-  { key: 'mada', mark: 'mada' },
-  { key: 'paymob', logo: { src: '/payment-logos/paymob.png', width: 20, round: 'rounded-[5px]' } },
+  { key: 'vodafone_cash', icon: 'pay-vodafone' },
+  { key: 'instapay', icon: 'pay-instapay' },
+  { key: 'fawry', icon: 'pay-fawry' },
+  { key: 'apple_pay', icon: 'pay-apple' },
+  { key: 'mada', icon: 'pay-mada' },
+  { key: 'paymob', icon: 'pay-paymob' },
 ];
 
 /** Under the footer's columns, across its whole width: the ways to pay share the row equally. */
@@ -33,19 +27,12 @@ function PaymentMethods({ locale }: { locale: Locale }) {
         {t('footer.payWith')}
       </h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {PAYMENT_METHODS.map(({ key, icon, mark, logo }) => (
+        {PAYMENT_METHODS.map(({ key, icon }) => (
           <li
             key={key}
             className="group flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary/30"
           >
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a tiny static logo; next/image adds nothing here
-              <img src={logo.src} alt="" width={logo.width} height={20} className={`pay-logo shrink-0 ${logo.round}`} />
-            ) : mark ? (
-              <PaymentMark name={mark} size={18} />
-            ) : (
-              <Icon name={icon!} size={17} className="text-primary" />
-            )}
+            <Icon name={icon} size={17} className="text-primary" />
             {key === 'paymob' ? t('footer.paymob') : t(`payment.methods.${key}`)}
           </li>
         ))}
