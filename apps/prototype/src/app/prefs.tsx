@@ -10,7 +10,7 @@ export type Surface = 'web' | 'mobile' | 'admin' | 'brand' | 'tech';
 export const SURFACES: readonly Surface[] = ['web', 'mobile', 'admin', 'brand', 'tech'];
 export type ColorMode = 'auto' | 'light' | 'dark';
 
-export type WebPage = 'home' | 'cases' | 'case' | 'account' | 'submit';
+export type WebPage = 'home' | 'partners' | 'about' | 'join' | 'cases' | 'case' | 'account' | 'submit';
 export interface WebRoute {
   page: WebPage;
   slug?: string;

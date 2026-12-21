@@ -6,8 +6,7 @@ import { Logo } from '../ui/brand';
 import { Icon } from '../ui/icons';
 import { Button, Dialog, IconButton, cx } from '../ui/primitives';
 import { CaseDetailPage } from './CaseDetail';
-import { CatalogPage } from './Catalog';
-import { LandingPage } from './Landing';
+import { AboutPage, IntroHome, JoinPage, PartnersPage } from './Intro';
 import { AppPanel, StorePills } from './GetApp';
 import { SubmitPage } from './Submit';
 
@@ -29,8 +28,10 @@ export function WebApp() {
       <div className="site">
         <SiteHeader />
         <div className="site-main" key={`${web.page}:${web.slug ?? ''}`}>
-          {web.page === 'home' && <LandingPage />}
-          {web.page === 'cases' && <CatalogPage />}
+          {(web.page === 'home' || web.page === 'cases' || web.page === 'account') && <IntroHome />}
+          {web.page === 'partners' && <PartnersPage />}
+          {web.page === 'about' && <AboutPage />}
+          {web.page === 'join' && <JoinPage />}
           {web.page === 'case' && web.slug && <CaseDetailPage slug={web.slug} initialTab={web.tab} />}
           {web.page === 'submit' && <SubmitPage />}
         </div>
@@ -50,7 +51,9 @@ function SiteHeader() {
   const donate = useDonate();
   const links: Array<{ page: WebPage; label: string }> = [
     { page: 'home', label: t('nav.home') },
-    { page: 'cases', label: t('nav.cases') },
+    { page: 'partners', label: t('nav.partners') },
+    { page: 'about', label: t('nav.about') },
+    { page: 'join', label: t('nav.join') },
     { page: 'submit', label: t('nav.submitCase') },
   ];
   const go = (page: WebPage) => {
@@ -107,8 +110,14 @@ function SiteFooter() {
         </div>
         <nav aria-label={t('footer.platform')}>
           <h4>{t('footer.platform')}</h4>
-          <button type="button" onClick={() => goWeb({ page: 'cases' })}>
-            {t('nav.cases')}
+          <button type="button" onClick={() => goWeb({ page: 'partners' })}>
+            {t('nav.partners')}
+          </button>
+          <button type="button" onClick={() => goWeb({ page: 'about' })}>
+            {t('nav.about')}
+          </button>
+          <button type="button" onClick={() => goWeb({ page: 'join' })}>
+            {t('nav.join')}
           </button>
           <button type="button" onClick={() => goWeb({ page: 'submit' })}>
             {t('nav.submitCase')}

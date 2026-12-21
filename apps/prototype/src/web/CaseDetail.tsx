@@ -23,7 +23,7 @@ export function CaseDetailPage({ slug, initialTab }: { slug: string; initialTab?
   if (!item) {
     return (
       <div className="container">
-        <EmptyState title={t('case.notFound')} action={<Button onClick={() => goWeb({ page: 'cases' })}>{t('nav.cases')}</Button>} />
+        <EmptyState title={t('case.notFound')} action={<Button onClick={() => goWeb({ page: 'home' })}>{t('nav.home')}</Button>} />
       </div>
     );
   }
@@ -40,8 +40,8 @@ export function CaseDetailPage({ slug, initialTab }: { slug: string; initialTab?
   return (
     <article className="container case-page">
       <nav className="breadcrumb" aria-label="breadcrumb">
-        <button type="button" onClick={() => goWeb({ page: 'cases' })}>
-          {t('nav.cases')}
+        <button type="button" onClick={() => goWeb({ page: 'home' })}>
+          {t('nav.home')}
         </button>
         <Icon name="forward" size={14} />
         <span aria-current="page">{item.reference}</span>
