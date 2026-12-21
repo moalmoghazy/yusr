@@ -304,7 +304,15 @@ function AppSplash() {
   if (phase === 'gone') return null;
   return (
     <div className={cx('m-splash', phase === 'leaving' && 'is-leaving')} role="img" aria-label={t('common.appName')}>
-      <ScriptMark height={84} writing={!reducedMotion} delayMs={SPLASH_DELAY_MS} />
+      <span className="m-aurora" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
+      <FlowStrokes />
+      <span className="m-splash-logo">
+        <ScriptMark height={84} ink="currentColor" writing={!reducedMotion} delayMs={SPLASH_DELAY_MS} />
+      </span>
     </div>
   );
 }

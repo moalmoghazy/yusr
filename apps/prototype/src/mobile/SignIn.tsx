@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '../app/i18n';
 import { setProtoSession } from '../app/proto-session';
 import { ScriptMark } from '../ui/brand';
+import { FlowStrokes } from './motion';
 import { Icon } from '../ui/icons';
 
 type Problem = 'phoneRequired' | 'phoneUnknown' | 'OTP_INVALID';
@@ -47,7 +48,15 @@ export function SignInScreen() {
   return (
     <div className="m-signin">
       <div className="m-signin-hero">
-        <ScriptMark height={70} />
+        <span className="m-aurora" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <FlowStrokes />
+        <span className="m-splash-logo">
+          <ScriptMark height={70} ink="currentColor" />
+        </span>
       </div>
       <form
         className="m-signin-sheet"

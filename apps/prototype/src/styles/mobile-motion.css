@@ -710,3 +710,83 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+
+/* ---------------------------------------------------------------- the opening screen and the way in wear the
+   home header's living colours: turquoise with drifting sand and deep-teal light, the logo's strokes drawn
+   across, and the logo in white with its sand ḍamma. */
+.m-splash,
+.m-signin {
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--primary);
+}
+
+.m-signin {
+  overflow-y: auto;
+}
+
+.m-signin-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.m-splash .m-aurora,
+.m-signin-hero .m-aurora {
+  inset: -30%;
+}
+
+.m-splash .m-aurora i {
+  width: 75%;
+}
+
+.m-splash .m-flow {
+  top: auto;
+  bottom: 16%;
+  height: 40%;
+}
+
+.m-splash-logo {
+  position: relative;
+  color: var(--primary-foreground);
+  filter: drop-shadow(0 8px 24px color-mix(in srgb, var(--primary) 50%, black));
+  animation: m-float 5s ease-in-out 2.5s infinite;
+}
+
+.m-app:has(.m-splash:not(.is-leaving)) .m-status,
+.m-app:has(.m-signin) .m-status {
+  position: relative;
+  z-index: 60;
+  color: var(--primary-foreground);
+}
+
+/* sand and turquoise mixed behind the logo turn olive: the sand light keeps to the corners here, and a
+   deeper teal pool sits behind the logo so the white word and its sand ḍamma stand out. */
+.m-splash .m-aurora i:nth-child(2),
+.m-signin-hero .m-aurora i:nth-child(2) {
+  top: auto;
+  bottom: 12%;
+  inset-inline-end: 4%;
+  width: 55%;
+  opacity: 0.6;
+}
+
+.m-splash .m-aurora i:nth-child(1),
+.m-signin-hero .m-aurora i:nth-child(1) {
+  top: 8%;
+  inset-inline-start: 2%;
+}
+
+.m-splash::before,
+.m-signin-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 60% 34% at 50% 48%, color-mix(in srgb, var(--primary) 70%, black) 0%, transparent 70%);
+  opacity: 0.55;
+}
+
+.m-signin-hero::before {
+  background: radial-gradient(ellipse 60% 50% at 50% 55%, color-mix(in srgb, var(--primary) 70%, black) 0%, transparent 70%);
+}
