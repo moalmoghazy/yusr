@@ -91,7 +91,7 @@ function HeroStats({ locale, stats, partners }: { locale: Locale; stats: Platfor
     <dl className="glass-on-aurora grid w-full max-w-md grid-cols-2 gap-x-4 gap-y-5 rounded-[1.6rem] p-5">
       {items.map(([icon, value, label]) => (
         <div key={label} className="flex flex-col gap-0.5">
-          <dt className="order-2 inline-flex items-center gap-1.5 text-sm text-white/80">
+          <dt className="order-2 inline-flex items-center gap-1.5 text-sm text-white/95">
             <Icon name={icon} size={16} className="text-highlight" />
             {label}
           </dt>

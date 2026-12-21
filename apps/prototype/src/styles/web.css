@@ -3062,12 +3062,12 @@ html[lang='en'] .hero-title {
 }
 .site-aurora-lights i:nth-child(1) {
   top: 12%;
-  inset-inline-start: 8%;
+  inset-inline-end: 6%;
   background: radial-gradient(circle, color-mix(in srgb, var(--primary) 55%, white) 0%, transparent 65%);
 }
 .site-aurora-lights i:nth-child(2) {
   bottom: 2%;
-  inset-inline-start: 28%;
+  inset-inline-end: 22%;
   width: 30%;
   opacity: 0.4;
   background: radial-gradient(circle, color-mix(in srgb, var(--highlight) 80%, white) 0%, transparent 62%);
@@ -3076,7 +3076,7 @@ html[lang='en'] .hero-title {
 }
 .site-aurora-lights i:nth-child(3) {
   top: 10%;
-  inset-inline-end: 8%;
+  inset-inline-start: 4%;
   background: radial-gradient(circle, color-mix(in srgb, var(--primary) 65%, black) 0%, transparent 60%);
   animation-duration: 24s;
   animation-delay: -12s;
@@ -3093,7 +3093,8 @@ html[lang='en'] .hero-title {
   position: absolute;
   inset: auto 0 0 0;
   width: 100%;
-  height: 70%;
+  /* the strokes keep to the bottom edge, clear of the text */
+  height: 26%;
 }
 .site-flow path {
   fill: none;
@@ -3174,7 +3175,7 @@ html[lang='en'] .hero-title {
 .glass,
 .glass-btn {
   border: 1px solid rgb(255 255 255 / 0.3);
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.07));
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.18), color-mix(in srgb, var(--primary) 40%, transparent));
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
@@ -3278,7 +3279,7 @@ html[lang='en'] .hero-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgb(255 255 255 / 0.8);
+  color: rgb(255 255 255 / 0.95);
   font-size: 0.85rem;
 }
 .intro-stats dt .icon {
@@ -3624,4 +3625,30 @@ html[lang='en'] .hero-title {
   .site-flow path {
     stroke-dashoffset: 0;
   }
+}
+
+/* Readability on the turquoise field (2026-12-21): the bright light sits on the logo's side, a deep-teal
+   veil runs behind the text, and the text is full white with a soft shadow. */
+.aurora::after,
+.site-aurora::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* the text's side: the right in Arabic, the left in English */
+  background: linear-gradient(to left, color-mix(in srgb, var(--primary) 55%, black) 0%, transparent 62%);
+  opacity: 0.6;
+}
+[dir='ltr'] .aurora::after,
+[dir='ltr'] .site-aurora::after {
+  background: linear-gradient(to right, color-mix(in srgb, var(--primary) 55%, black) 0%, transparent 62%);
+}
+.aurora-hero h1,
+.aurora-hero p,
+.aurora-band h1,
+.aurora-band-body {
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--primary) 60%, black);
+}
+.aurora-hero .text-white\/85,
+.aurora-band-body {
+  color: rgb(255 255 255 / 0.96);
 }
