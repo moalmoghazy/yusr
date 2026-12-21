@@ -274,6 +274,7 @@ html[lang='ar'] .font-wordmark {
   direction: ltr;
   display: flex;
   width: max-content;
+  will-change: transform;
 }
 
 .partners-item {
@@ -529,7 +530,16 @@ html[lang='ar'] .font-wordmark {
   margin-top: calc(-1 * var(--header-room));
   padding-top: var(--header-room);
   padding-bottom: 3.5rem;
-  mask-image: linear-gradient(to bottom, black calc(100% - 7rem), transparent);
+}
+/* The bottom fade is a gradient laid on top (not a mask: a mask makes the browser redraw the whole
+   animated header off-screen on every frame, which stutters on phones). */
+.aurora-bleed::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 7rem;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
 }
 @media (min-width: 640px) {
   .aurora-bleed {
@@ -552,6 +562,9 @@ html[lang='ar'] .font-wordmark {
   position: absolute;
   inset: -30%;
   filter: blur(60px) saturate(1.2);
+  /* its own layer, so the blur is drawn once and only moved afterwards */
+  transform: translateZ(0);
+  will-change: transform;
 }
 .aurora-lights i {
   position: absolute;
@@ -757,4 +770,43 @@ html[lang='ar'] .font-wordmark {
 .aurora-hero .text-white\/85,
 .aurora-band-body {
   color: rgb(255 255 255 / 0.96);
+}
+
+/* ------------------------------------------------------------------ Phones and touch screens
+   Smooth scrolling first (2026-12-21: scrolling up and down stuttered in Chrome/Safari on iPhone).
+   Everything that repaints on every frame is stilled here: the drifting lights, the swaying strokes,
+   the floating logo, the shine, the WhatsApp ring and the scroll-driven reveals. The glass keeps its
+   look with a lighter, more opaque pane, and the cards on the turquoise field are tinted instead of blurred. */
+@media (max-width: 767px), (pointer: coarse) {
+  .aurora-lights {
+    filter: blur(44px);
+    will-change: auto;
+  }
+  .aurora-lights i,
+  .aurora-float,
+  .wa-label::before {
+    animation: none !important;
+  }
+  .flow path {
+    animation: flow-draw 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  .shine::after {
+    display: none;
+  }
+  .reveal {
+    animation: none !important;
+  }
+  .glass-on-aurora {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.2), color-mix(in srgb, var(--primary) 70%, black 8%));
+  }
+  .lg-pane {
+    --lg-tint: 90%;
+  }
+  .lg-lens,
+  .lg-pane[data-refract] .lg-lens {
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
 }

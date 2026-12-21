@@ -62,7 +62,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { t } = textFor(locale);
   return (
     <html lang={locale} dir={dirOf(locale)} data-theme="light" className={cn(sans.variable, logo.variable, mono.variable, 'light')} suppressHydrationWarning>
-      <body className="min-h-dvh">
+      <body className="min-h-svh">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
