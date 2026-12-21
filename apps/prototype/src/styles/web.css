@@ -3418,39 +3418,6 @@ html[lang='en'] .hero-title {
     grid-template-columns: 1fr;
   }
 }
-.intro-how {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
-.intro-how li {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px;
-  border-radius: 22px;
-  background: var(--card);
-  border: 1px solid var(--border);
-}
-.intro-how-num {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 700;
-}
-.intro-how p {
-  color: var(--muted-foreground);
-  font-size: 0.9rem;
-}
-@media (max-width: 900px) {
-  .intro-how {
-    grid-template-columns: 1fr;
-  }
-}
 .intro-doors {
   display: grid;
   grid-template-columns: 1fr 1fr;

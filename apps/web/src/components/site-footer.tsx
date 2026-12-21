@@ -71,9 +71,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/about')}>
             {t('nav.about')}
           </Link>
-          <Link className="text-muted-foreground hover:text-primary" href={`${href(locale)}#how`}>
-            {t('nav.howItWorks')}
-          </Link>
           <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/join')}>
             {t('nav.join')}
           </Link>

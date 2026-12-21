@@ -4,7 +4,6 @@ import { buttonClasses, cn, Icon, ScriptLogo, textFor, type IconName } from '@yu
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AuroraBackdrop } from '@/components/aurora';
-import { HowReveal } from '@/components/how-reveal';
 import { PartnerCardButton, PartnerCardDialog } from '@/components/partner-card';
 import { SupervisionBadge } from '@/components/supervision-badge';
 import { catalog, fresh } from '@/lib/api';
@@ -14,7 +13,7 @@ import { partnerInitial } from '@/lib/partner';
 
 /**
  * The home page since 2026-12-21: the website introduces Yusr (giving happens in the app). The living
- * turquoise header shared with the app, «شركاء يُسر», why Yusr, how a case travels, the two doors for
+ * turquoise header shared with the app, «شركاء يُسر», why Yusr, the two doors for
  * associations (join, or submit a case as an active partner). The app's stores are in the footer.
  */
 export default async function HomePage({ params }: { params: LocaleParams }) {
@@ -70,8 +69,6 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
       {partners.length > 0 && <PartnersMarquee locale={locale} partners={partners} />}
 
       <Pillars locale={locale} />
-
-      <HowItWorks locale={locale} />
 
       <Doors locale={locale} />
     </>
@@ -167,46 +164,6 @@ function Doors({ locale }: { locale: Locale }) {
         </article>
       </div>
     </section>
-  );
-}
-
-const HOW_STEPS = ['submit', 'verify', 'publish', 'disburse', 'follow'] as const;
-
-/**
- * «من الطلب حتى إثبات الصرف»: the five stages a case passes, shown one after another, with a glowing
- * gold line running from each step to the next (globals.css, `.how-*`). Without motion it is all shown.
- */
-function HowItWorks({ locale }: { locale: Locale }) {
-  const { t, f } = textFor(locale);
-  return (
-    <HowReveal labelledBy="how-title" className="container-page scroll-mt-24 py-14">
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
-        <div className="flex flex-col gap-3 lg:sticky lg:top-28">
-          <h2 id="how-title" className="font-display text-3xl font-bold">
-            {t('landing.howTitle')}
-          </h2>
-          <p className="text-muted-foreground">{t('landing.howBody')}</p>
-        </div>
-        <ol className="flex flex-col rounded-card border border-border bg-card p-5 shadow-sm md:p-6">
-          {HOW_STEPS.map((step, index) => (
-            <li key={step} className="how-step relative flex gap-3 pb-5 last:pb-0" style={{ ['--step' as string]: index }}>
-              <span className="how-dot relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground tabular-nums">
-                {f.number(index + 1)}
-              </span>
-              {index < HOW_STEPS.length - 1 && (
-                <span aria-hidden className="how-line">
-                  <span className="how-line-fill" />
-                </span>
-              )}
-              <div className="flex flex-col gap-0.5 pt-1.5">
-                <h3 className="font-bold leading-snug">{t(`landing.howSteps.${step}.title`)}</h3>
-                <p className="text-sm text-muted-foreground">{t(`landing.howSteps.${step}.body`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </HowReveal>
   );
 }
 

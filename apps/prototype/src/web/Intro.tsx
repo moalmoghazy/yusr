@@ -89,7 +89,6 @@ export function IntroHome() {
     { key: 'verify', icon: 'shield-check' },
     { key: 'follow', icon: 'receipt' },
   ];
-  const steps = ['submit', 'verify', 'publish', 'disburse', 'follow'] as const;
   return (
     <>
       <section className="aurora-band aurora-home">
@@ -186,26 +185,6 @@ export function IntroHome() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="section section-tint" id="how">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <h2>{t('landing.howTitle')}</h2>
-              <p>{t('landing.howBody')}</p>
-            </div>
-          </div>
-          <ol className="intro-how">
-            {steps.map((step, index) => (
-              <li key={step} className="reveal">
-                <span className="intro-how-num">{f.number(index + 1)}</span>
-                <h3>{t(`landing.howSteps.${step}.title`)}</h3>
-                <p>{t(`landing.howSteps.${step}.body`)}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
