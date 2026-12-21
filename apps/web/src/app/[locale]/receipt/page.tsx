@@ -164,8 +164,8 @@ export default async function ReceiptPage({
           {t('case.transparency')}
         </Link>
         {outcome === 'done' && <PrintButton label={t('donate.viewReceipt')} />}
-        <Link href={href(locale, '/cases')} className={buttonClasses({ variant: 'ghost' })}>
-          {t('donate.anotherDonation')}
+        <Link href={href(locale)} className={buttonClasses({ variant: 'ghost' })}>
+          {t('nav.home')}
         </Link>
       </div>
     </div>

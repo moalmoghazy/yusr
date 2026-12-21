@@ -8,7 +8,8 @@ import { NavLink } from './nav-link';
 import { WritingLogo } from './writing-logo';
 
 /**
- * Since 2026-12-21 the website only shows cases and policies; giving, receipts and «عطائي» live in the app,
+ * Since 2026-12-21 the website introduces Yusr: its partners, who we are, the policies, and the two doors for
+ * associations (join, or submit a case as an active partner). Giving, receipts and «عطائي» live in the app,
  * so the header's one button sends people to the app's store links (the footer's «حمّل تطبيق يُسر»).
  * No light/dark switch: the website is light only (2026-12-10).
  */
@@ -16,9 +17,10 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const { t } = textFor(locale);
   const links = [
     { href: href(locale), label: t('nav.home'), exact: true },
-    { href: href(locale, '/cases'), label: t('nav.cases') },
-    { href: href(locale, '/submit'), label: t('nav.submitCase') },
+    { href: href(locale, '/partners'), label: t('nav.partners') },
     { href: href(locale, '/about'), label: t('nav.about') },
+    { href: href(locale, '/join'), label: t('nav.join') },
+    { href: href(locale, '/submit'), label: t('nav.submitCase') },
   ];
   return (
     // A floating pane of «liquid glass» (components/liquid-glass.tsx) that the page scrolls under.

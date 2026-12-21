@@ -278,8 +278,8 @@ export function SubmitForm({ locale, demoPartner = null }: { locale: Locale; dem
         </h2>
         <p className="text-muted-foreground">{t('submit.nextSteps')}</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href={href(locale, '/cases')} className={buttonClasses({ variant: 'outline' })}>
-            {t('landing.heroPrimary')}
+          <Link href={href(locale)} className={buttonClasses({ variant: 'outline' })}>
+            {t('nav.home')}
           </Link>
           <button type="button" className={buttonClasses({ variant: 'soft' })} onClick={() => window.location.reload()}>
             <Icon name="plus" size={18} />

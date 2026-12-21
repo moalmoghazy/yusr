@@ -42,6 +42,8 @@ export const en: Messages = {
   nav: {
     home: 'Home',
     cases: 'Cases',
+    partners: 'Our partners',
+    join: 'Join as an association',
     howItWorks: 'How it works',
     transparency: 'Transparency',
     submitCase: 'Submit a case',
@@ -1726,6 +1728,39 @@ export const en: Messages = {
     SESSION_REVOKED: 'For your security the session ended. Please sign in again',
     SERVICE_UNAVAILABLE: 'We couldn’t reach Yusr’s servers. Please try again shortly',
     generic: 'Something unexpected happened',
+  },
+  intro: {
+    heroTitle: 'Giving that arrives in full, through associations that know their people',
+    heroBody:
+      'Yusr is an Egyptian platform for the cases of partner associations registered with the Ministry of Social Solidarity. The association verifies each case in the field and pays it out; Yusr follows up after payout as an independent third party. Giving happens in the Yusr app.',
+    submitCta: 'Submit a case for your association',
+    pillarsTitle: 'Why Yusr?',
+    pillarsBody: 'Three commitments behind every case you see in the Yusr app.',
+    pillars: {
+      partners: {
+        title: 'Registered associations only',
+        body: 'We take no cases from individuals. Every case comes from a registered partner association that answers for it to the Ministry.',
+      },
+      verify: {
+        title: 'Field visits and documents',
+        body: 'The association visits the family and uploads its documents; we review them before publishing, and national IDs stay encrypted.',
+      },
+      follow: {
+        title: 'Follow-up after payout',
+        body: 'Gifts go straight to the association’s account, and we follow up as an independent third party until the help arrives, with a receipt.',
+      },
+    },
+    doorsTitle: 'For associations',
+    doorsBody: 'Two ways in, depending on where your association stands with Yusr.',
+    joinTitle: 'Not a partner yet?',
+    joinBody: 'Ask to join: we call you, check your registration and sign the contract, then your association gets its «Yusr code».',
+    submitTitle: 'An active partner?',
+    submitBody: 'Submit a new case with your registration number and «Yusr code»; our team reviews it before it goes live in the app.',
+    appTitle: 'Giving happens in the Yusr app only',
+    partnersPageBody:
+      'Associations registered with the Ministry of Social Solidarity that verify their cases in the field, pay them out, and are supervised by the Ministry.',
+    partnersEmpty: 'No associations to show yet.',
+    partnersCount: 'partner associations',
   },
   appOnly: {
     footerBody: 'Give to cases in the Yusr app, and follow your receipts and payouts under “My giving”.',

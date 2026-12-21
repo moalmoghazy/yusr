@@ -65,17 +65,20 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <nav aria-label={t('footer.platform')} className="flex flex-col gap-2 text-sm">
           <h2 className="mb-1 font-bold text-foreground">{t('footer.platform')}</h2>
-          <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/cases')}>
-            {t('nav.cases')}
+          <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/partners')}>
+            {t('nav.partners')}
+          </Link>
+          <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/about')}>
+            {t('nav.about')}
           </Link>
           <Link className="text-muted-foreground hover:text-primary" href={`${href(locale)}#how`}>
             {t('nav.howItWorks')}
           </Link>
+          <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/join')}>
+            {t('nav.join')}
+          </Link>
           <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/submit')}>
             {t('nav.submitCase')}
-          </Link>
-          <Link className="text-muted-foreground hover:text-primary" href={href(locale, '/about')}>
-            {t('nav.about')}
           </Link>
         </nav>
         <div className="flex flex-col gap-2 text-sm">

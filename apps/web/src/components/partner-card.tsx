@@ -10,7 +10,19 @@ const OPEN_EVENT = 'yusr:partner-card';
  * One association in «شركاء يُسر», as a button: clicking it opens its card (`PartnerCardDialog`, once per
  * page) without leaving the page. The marquee's repeats are for the eye, so they stay out of tab order.
  */
-export function PartnerCardButton({ partnerId, label, repeat, children }: { partnerId: string; label: string; repeat?: boolean; children: ReactNode }) {
+export function PartnerCardButton({
+  partnerId,
+  label,
+  repeat,
+  className = '',
+  children,
+}: {
+  partnerId: string;
+  label: string;
+  repeat?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -18,7 +30,7 @@ export function PartnerCardButton({ partnerId, label, repeat, children }: { part
       aria-label={label}
       tabIndex={repeat ? -1 : undefined}
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: partnerId }))}
-      className="flex cursor-pointer items-center gap-[1.125rem] rounded-card text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className={`flex cursor-pointer items-center gap-[1.125rem] rounded-card text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${className}`}
     >
       {children}
     </button>

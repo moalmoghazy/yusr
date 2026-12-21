@@ -1,5 +1,6 @@
 import { Icon, textFor, type IconName } from '@yusr/ui';
 import type { Metadata } from 'next';
+import { PageHero } from '@/components/aurora';
 import { JoinForm } from '@/components/join-form';
 import { pageLocale, type LocaleParams } from '@/lib/page';
 
@@ -28,27 +29,26 @@ export default async function JoinPage({ params }: { params: LocaleParams }) {
   const locale = await pageLocale(params);
   const { t } = textFor(locale);
   return (
-    <div className="container-page grid max-w-5xl grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-bold md:text-4xl">{t('join.title')}</h1>
-          <p className="text-muted-foreground">{t('join.subtitle')}</p>
-        </div>
-        <ol className="flex flex-col gap-3">
-          {STEPS.map(({ key, icon }) => (
-            <li key={key} className="flex gap-3">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
-                <Icon name={icon} size={18} />
-              </span>
-              <div className="flex flex-col gap-0.5">
-                <h2 className="font-bold">{t(`join.steps.${key}.title`)}</h2>
-                <p className="text-sm text-muted-foreground">{t(`join.steps.${key}.body`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </header>
-      <JoinForm locale={locale} />
-    </div>
+    <>
+      <PageHero title={t('join.title')} body={t('join.subtitle')} />
+      <div className="container-page grid max-w-5xl grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <header className="flex flex-col gap-5">
+          <ol className="flex flex-col gap-3">
+            {STEPS.map(({ key, icon }) => (
+              <li key={key} className="flex gap-3">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
+                  <Icon name={icon} size={18} />
+                </span>
+                <div className="flex flex-col gap-0.5">
+                  <h2 className="font-bold">{t(`join.steps.${key}.title`)}</h2>
+                  <p className="text-sm text-muted-foreground">{t(`join.steps.${key}.body`)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </header>
+        <JoinForm locale={locale} />
+      </div>
+    </>
   );
 }

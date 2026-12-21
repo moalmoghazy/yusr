@@ -1,199 +1,172 @@
-import {
-  CASE_CATEGORIES,
-  CATEGORY_META,
-  regionByCode,
-  type CaseSummary,
-  type LiveDonation,
-  type Locale,
-  type PlatformStats,
-  type PublicPartner,
-  type SuccessStory,
-} from '@yusr/core';
-import { buttonClasses, CaseCard, cn, DonationProgress, Icon, storySlideData, storySlideLabels, textFor, type CaseCardProps, type IconName } from '@yusr/ui';
+import type { Locale, PlatformStats, PublicPartner } from '@yusr/core';
+import { brand } from '@yusr/theme';
+import { buttonClasses, cn, Icon, ScriptLogo, textFor, type IconName } from '@yusr/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { FeaturedRotator } from '@/components/featured-rotator';
+import { AuroraBackdrop } from '@/components/aurora';
 import { HowReveal } from '@/components/how-reveal';
-import { NewsTicker, type NewsItem } from '@/components/news-ticker';
-import { StoryReel, type ReelStory } from '@/components/story-reel';
-import { SupervisionBadge } from '@/components/supervision-badge';
 import { PartnerCardButton, PartnerCardDialog } from '@/components/partner-card';
+import { SupervisionBadge } from '@/components/supervision-badge';
 import { catalog, fresh } from '@/lib/api';
 import { href } from '@/lib/i18n';
 import { pageLocale, type LocaleParams } from '@/lib/page';
+import { partnerInitial } from '@/lib/partner';
 
+/**
+ * The home page since 2026-12-21: the website introduces Yusr (giving happens in the app). The living
+ * turquoise header shared with the app, «شركاء يُسر», why Yusr, how a case travels, the two doors for
+ * associations (join, or submit a case as an active partner). The app's stores are in the footer.
+ */
 export default async function HomePage({ params }: { params: LocaleParams }) {
   const locale = await pageLocale(params);
   const { t } = textFor(locale);
-  const api = catalog(locale);
-  const [stats, urgent, feed, chosen, stories, partners, settled] = await Promise.all([
-    api.stats(),
-    api.listCases({ urgentOnly: true, sort: 'urgent', limit: 3 }),
-    api.liveDonations(5),
-    api.listCases({ featuredOnly: true, limit: 6 }),
-    // The two showcase rows are extras: an API that does not serve them yet just hides them.
-    // Never cached, like the partners below: what staff publish in «قصص النجاح» in the hub shows at once.
-    fresh(locale)
-      .successStories(6)
-      .catch((): SuccessStory[] => []),
+  const [stats, partners] = await Promise.all([
+    catalog(locale).stats(),
     // Never cached: what staff change in «شركاء الموقع» in the hub shows here on the next visit.
     fresh(locale)
       .partnerShowcase(24)
       .catch((): PublicPartner[] => []),
-    // «آخر الأخبار»: recently funded cases (closed ones come with the stories above).
-    api.listCases({ includeFunded: true, sort: 'newest', limit: 24 }).catch(() => null),
   ]);
-  // «يحدث الآن»: the cases moderators chose in the hub (most recently chosen first), else the most urgent one.
-  const featured = chosen.items.length
-    ? [...chosen.items].sort((a, b) => Date.parse(b.featuredAt ?? '') - Date.parse(a.featuredAt ?? ''))
-    : urgent.items.slice(0, 1);
-  const now = Date.now();
-  const cardProps = (item: CaseSummary): CaseCardProps => ({ item, locale, href: href(locale, `/cases/${item.slug}`), link: Link, now });
 
   return (
     <>
       {/* ---------------------------------------------------------------- hero */}
-      <section className="relative overflow-hidden">
-        <div className="container-page relative grid grid-cols-1 items-center gap-12 lg:items-start py-12 md:py-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
-          {/* Room between the title, the lead, the buttons, the money flow and the news. */}
-          <div className="flex flex-col gap-7 md:gap-9">
-            <SupervisionBadge locale={locale} />
+      <section className="aurora-hero mx-2 mt-3 sm:mx-4">
+        <AuroraBackdrop />
+        <div className="container-page relative grid grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <div className="flex flex-col gap-7">
+            <div className="aurora-rise">
+              <SupervisionBadge locale={locale} />
+            </div>
             <h1
               className={cn(
-                'font-bold',
-                locale === 'en'
-                  ? 'font-display text-[clamp(2.05rem,1.2rem+2.6vw,3.3rem)] leading-[1.15]'
-                  : 'font-display text-[clamp(2.05rem,1.2rem+2.6vw,3.2rem)] leading-[1.35]',
+                'aurora-rise aurora-rise-2 font-display font-bold',
+                locale === 'en' ? 'text-[clamp(2.05rem,1.2rem+2.6vw,3.4rem)] leading-[1.15]' : 'text-[clamp(2.05rem,1.2rem+2.6vw,3.3rem)] leading-[1.35]',
               )}
             >
-              {t('landing.heroTitle')}
+              {t('intro.heroTitle')}
             </h1>
-            <p className="max-w-[58ch] text-[1.08rem] text-muted-foreground">{t('landing.heroBody')}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href={href(locale, '/cases')} className={buttonClasses({ size: 'lg' })}>
-                <Icon name="heart" />
-                {t('landing.heroPrimary')}
+            <p className="aurora-rise aurora-rise-2 max-w-[60ch] text-[1.08rem] leading-[1.9] text-white/85">{t('intro.heroBody')}</p>
+            <div className="aurora-rise aurora-rise-3 flex flex-wrap gap-3">
+              <Link href={href(locale, '/join')} className={buttonClasses({ variant: 'gold', size: 'lg', className: 'lift shine' })}>
+                <Icon name="hand-heart" size={18} />
+                {t('landing.ctaButton')}
               </Link>
-              <Link href="#how" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-                <Icon name="shield-check" />
-                {t('landing.heroSecondary')}
+              <Link href={href(locale, '/submit')} className={buttonClasses({ size: 'lg', className: 'lift glass-on-aurora text-white hover:bg-white/20' })}>
+                <Icon name="send" size={18} />
+                {t('intro.submitCta')}
               </Link>
             </div>
-            <MoneyFlow locale={locale} />
-            <LatestNews locale={locale} stories={stories} funded={(settled?.items ?? []).filter((item) => item.status === 'funded')} now={now} />
           </div>
-          <LiveBoard locale={locale} feed={feed} featured={featured} now={now} />
+          <div className="aurora-rise aurora-rise-3 flex flex-col items-center gap-6">
+            <div className="aurora-float text-white drop-shadow-[0_12px_30px_rgb(0_0_0/0.18)]">
+              <ScriptLogo label={brand.name[locale]} height={150} ink="currentColor" className="max-md:h-28 max-md:w-auto" />
+            </div>
+            <HeroStats locale={locale} stats={stats} partners={partners.length} />
+          </div>
         </div>
       </section>
 
       {partners.length > 0 && <PartnersMarquee locale={locale} partners={partners} />}
-      <StatsBand locale={locale} stats={stats} />
 
-      {/* ---------------------------------------------------------------- categories */}
-      <section className="container-page pt-14" aria-labelledby="categories-title">
-        <SectionHead id="categories-title" title={t('landing.categoriesTitle')} />
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {CASE_CATEGORIES.map((category) => (
-            <li key={category}>
-              <Link
-                href={href(locale, `/cases?categories=${category}`)}
-                className="group flex h-full flex-col gap-3 rounded-card border border-border bg-card p-4 outline-none transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                <span className={cn('grid size-11 place-items-center rounded-xl', CATEGORY_TILE[CATEGORY_META[category].tone])}>
-                  <Icon name={CATEGORY_META[category].icon} size={22} />
-                </span>
-                <span className="font-bold group-hover:text-primary">{t(`categories.${category}`)}</span>
-                <span className="text-sm text-muted-foreground">{t(`categoryDescriptions.${category}`)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* ---------------------------------------------------------------- urgent */}
-      {urgent.items.length > 0 && (
-        <section className="container-page py-14" aria-labelledby="urgent-title">
-          <SectionHead id="urgent-title" title={t('landing.urgentTitle')} body={t('landing.urgentBody')}>
-            <Link href={href(locale, '/cases?urgentOnly=true')} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
-              {t('common.seeAll')}
-              <Icon name="arrow-forward" size={16} />
-            </Link>
-          </SectionHead>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {urgent.items.map((item) => (
-              <CaseCard key={item.id} {...cardProps(item)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {stories.length > 0 && <SuccessStories locale={locale} stories={stories} />}
+      <Pillars locale={locale} />
 
       <HowItWorks locale={locale} />
 
-      {/* ---------------------------------------------------------------- associations: join as a partner */}
-      <section className="container-page pb-6" aria-labelledby="cta-title">
-        <div className="relative overflow-hidden rounded-card bg-primary px-6 py-10 text-primary-foreground md:px-10">
-          <div className="relative flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex max-w-xl flex-col gap-2">
-              <h2 id="cta-title" className="font-display text-2xl font-bold md:text-3xl">
-                {t('landing.ctaTitle')}
-              </h2>
-              <p className="text-primary-foreground/85">{t('landing.ctaBody')}</p>
-            </div>
-            <Link href={href(locale, '/join')} className={buttonClasses({ variant: 'gold', size: 'lg' })}>
-              <Icon name="hand-heart" size={18} />
-              {t('landing.ctaButton')}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <Doors locale={locale} />
     </>
   );
 }
 
-const CATEGORY_TILE = {
-  rose: 'bg-tone-rose-soft text-tone-rose-soft-foreground',
-  slate: 'bg-tone-slate-soft text-tone-slate-soft-foreground',
-  sky: 'bg-tone-sky-soft text-tone-sky-soft-foreground',
-  gold: 'bg-tone-gold-soft text-tone-gold-soft-foreground',
-  teal: 'bg-tone-teal-soft text-tone-teal-soft-foreground',
-} as const;
+/** The platform's numbers on a glass card inside the header. */
+function HeroStats({ locale, stats, partners }: { locale: Locale; stats: PlatformStats; partners: number }) {
+  const { t, f } = textFor(locale);
+  const items: Array<[IconName, string, string]> = [
+    ['coins', f.money(stats.raisedMinor, 'EGP', { compact: true }), t('landing.stats.raised')],
+    ['check', f.number(stats.casesFunded), t('landing.stats.funded')],
+    ['users', f.number(stats.donors), t('landing.stats.donors')],
+    ['landmark', f.number(partners), t('intro.partnersCount')],
+  ];
+  return (
+    <dl className="glass-on-aurora grid w-full max-w-md grid-cols-2 gap-x-4 gap-y-5 rounded-[1.6rem] p-5">
+      {items.map(([icon, value, label]) => (
+        <div key={label} className="flex flex-col gap-0.5">
+          <dt className="order-2 inline-flex items-center gap-1.5 text-sm text-white/80">
+            <Icon name={icon} size={16} className="text-highlight" />
+            {label}
+          </dt>
+          <dd className="stat-digits order-1 font-display text-2xl font-bold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
-const FLOW_STEPS = [
-  ['heart', 'donor'],
-  ['coins', 'fund'],
-  ['landmark', 'payee'],
-  ['receipt', 'receipt'],
-] as const satisfies ReadonlyArray<readonly [IconName, string]>;
+const PILLARS: ReadonlyArray<{ key: 'partners' | 'verify' | 'follow'; icon: IconName }> = [
+  { key: 'partners', icon: 'landmark' },
+  { key: 'verify', icon: 'shield-check' },
+  { key: 'follow', icon: 'receipt' },
+];
 
-/**
- * Where a gift goes, as a row of icons under the hero's buttons: your gift → the partner association's
- * account → the hospital, creditor or school → the payout receipt. The header's «الشفافية» link lands here.
- */
-function MoneyFlow({ locale }: { locale: Locale }) {
+/** «لماذا يُسر؟»: the three commitments behind every case. */
+function Pillars({ locale }: { locale: Locale }) {
   const { t } = textFor(locale);
   return (
-    <div id="transparency" className="flex scroll-mt-28 flex-col gap-3">
-      {/* One row: long labels break onto a second line inside their step (narrow phones may still wrap the row). */}
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:flex-nowrap" aria-label={t('landing.transparencyTitle')}>
-        {FLOW_STEPS.map(([icon, key], index) => (
-          <li key={key} className="inline-flex min-w-0 items-center gap-2">
-            <span className="inline-flex max-w-[9.5rem] items-center gap-2 text-sm font-semibold leading-snug text-balance">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
-                <Icon name={icon} size={16} />
-              </span>
-              {t(`landing.flow.${key}`)}
+    <section className="container-page pt-16" aria-labelledby="pillars-title">
+      <SectionHead id="pillars-title" title={t('intro.pillarsTitle')} body={t('intro.pillarsBody')} />
+      <ul className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {PILLARS.map(({ key, icon }, index) => (
+          <li key={key} className="reveal lift relative flex flex-col gap-3 overflow-hidden rounded-[1.6rem] border border-border bg-card p-6 shadow-sm">
+            <span aria-hidden className="absolute -top-6 font-display text-[7rem] font-bold leading-none text-primary/[0.06] ltr:-right-2 rtl:-left-2">
+              {index + 1}
             </span>
-            {index < FLOW_STEPS.length - 1 && <Icon name="arrow-forward" size={15} className="text-highlight" />}
+            <span
+              aria-hidden
+              className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)]"
+            >
+              <Icon name={icon} size={22} />
+            </span>
+            <h3 className="font-display text-xl font-bold">{t(`intro.pillars.${key}.title`)}</h3>
+            <p className="leading-[1.85] text-muted-foreground">{t(`intro.pillars.${key}.body`)}</p>
           </li>
         ))}
-      </ol>
-      <p className="inline-flex items-start gap-1.5 text-xs font-semibold text-primary">
-        <Icon name="shield-check" size={15} className="mt-px" />
-        {t('case.paidDirectly')}
-      </p>
-    </div>
+      </ul>
+    </section>
+  );
+}
+
+/** «للجمعيات الأهلية»: join as a partner, or (already a partner) submit a case. */
+function Doors({ locale }: { locale: Locale }) {
+  const { t } = textFor(locale);
+  return (
+    <section className="container-page pb-6" aria-labelledby="doors-title">
+      <SectionHead id="doors-title" title={t('intro.doorsTitle')} body={t('intro.doorsBody')} />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <article className="aurora-hero reveal lift flex flex-col items-start gap-4 p-7 md:p-9">
+          <AuroraBackdrop />
+          <span aria-hidden className="glass-on-aurora grid size-12 place-items-center rounded-2xl">
+            <Icon name="hand-heart" size={22} />
+          </span>
+          <h3 className="font-display text-2xl font-bold">{t('intro.joinTitle')}</h3>
+          <p className="max-w-[48ch] leading-[1.85] text-white/85">{t('intro.joinBody')}</p>
+          <Link href={href(locale, '/join')} className={buttonClasses({ variant: 'gold', size: 'lg', className: 'shine mt-auto' })}>
+            {t('landing.ctaButton')}
+            <Icon name="arrow-forward" size={17} />
+          </Link>
+        </article>
+        <article className="reveal lift flex flex-col items-start gap-4 rounded-[2rem] border border-border bg-card p-7 shadow-sm md:p-9">
+          <span aria-hidden className="grid size-12 place-items-center rounded-2xl bg-highlight-soft text-highlight-soft-foreground">
+            <Icon name="send" size={22} />
+          </span>
+          <h3 className="font-display text-2xl font-bold">{t('intro.submitTitle')}</h3>
+          <p className="max-w-[48ch] leading-[1.85] text-muted-foreground">{t('intro.submitBody')}</p>
+          <Link href={href(locale, '/submit')} className={buttonClasses({ size: 'lg', className: 'mt-auto' })}>
+            {t('nav.submitCase')}
+            <Icon name="arrow-forward" size={17} />
+          </Link>
+        </article>
+      </div>
+    </section>
   );
 }
 
@@ -251,58 +224,6 @@ function SectionHead({ id, title, body, children }: { id: string; title: string;
   );
 }
 
-/** «قصص نجاح»: the most recently closed cases, with what was raised and when our follow-up confirmed the help arrived. */
-function SuccessStories({ locale, stories }: { locale: Locale; stories: SuccessStory[] }) {
-  const { t } = textFor(locale);
-  return (
-    // Full width: a story with a video shows it from edge to edge; the title and the rest keep to the page.
-    <section className="py-14" aria-labelledby="stories-title">
-      <div className="container-page">
-        <SectionHead id="stories-title" title={t('landing.storiesTitle')} body={t('landing.storiesBody')}>
-          <Link href={href(locale, '/cases?includeFunded=true')} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
-            {t('common.seeAll')}
-            <Icon name="arrow-forward" size={16} />
-          </Link>
-        </SectionHead>
-      </div>
-      <StoryReel
-        labels={{ read: t('landing.stories.read'), previous: t('landing.stories.previous'), next: t('landing.stories.next'), ...storySlideLabels(locale) }}
-        stories={stories.map((story): ReelStory => ({
-          ...storySlideData(story, locale, story.photoVersion ? `/story-photos/${encodeURIComponent(story.id)}?v=${story.photoVersion}` : null),
-          id: story.id,
-          href: href(locale, `/cases/${story.slug}`),
-        }))}
-      />
-    </section>
-  );
-}
-
-/** How many items «آخر الأخبار» cycles through. */
-const NEWS_ITEMS = 6;
-
-/**
- * «آخر الأخبار» under «شركاء يُسر»: the latest cases that were fully funded or closed (paid out with a
- * receipt), newest first, told as one-line news with how it ended.
- */
-function LatestNews({ locale, stories, funded, now }: { locale: Locale; stories: SuccessStory[]; funded: CaseSummary[]; now: number }) {
-  const { t, f, l } = textFor(locale);
-  const items = [
-    ...stories.map((story) => ({ item: story as CaseSummary, at: story.closedAt, headline: t('landing.news.closed', { title: l(story.title) }) })),
-    ...funded.filter((item) => item.fundedAt).map((item) => ({ item, at: item.fundedAt!, headline: t('landing.news.funded', { title: l(item.title) }) })),
-  ]
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, NEWS_ITEMS)
-    .map(({ item, at, headline }): NewsItem => ({
-      id: item.id,
-      href: href(locale, `/cases/${item.slug}`),
-      headline,
-      detail: l(item.summary),
-      meta: `${regionName(item.region, l)} · ${f.relative(at, now)}`,
-    }));
-  if (items.length === 0) return null;
-  return <NewsTicker items={items} label={t('landing.news.title')} />;
-}
-
 /** How many logos one pass of the row holds at least (short lists repeat), so it never runs out. */
 const MARQUEE_MIN_ITEMS = 8;
 
@@ -356,7 +277,7 @@ function PartnersMarquee({ locale, partners }: { locale: Locale; partners: Publi
                         />
                       ) : (
                         <span aria-hidden className="font-display text-[1.875rem] font-bold text-primary">
-                          {initial(partner.name)}
+                          {partnerInitial(partner.name)}
                         </span>
                       )}
                     </span>
@@ -380,107 +301,5 @@ function PartnersMarquee({ locale, partners }: { locale: Locale; partners: Publi
         <PartnerCardDialog locale={locale} partners={partners} />
       </div>
     </section>
-  );
-}
-
-/** The first letter of an association's own name, past «جمعية» / «مؤسسة» ("Association …"). */
-function initial(name: string): string {
-  const words = name
-    .replace(/\(.*?\)/g, '')
-    .trim()
-    .split(/\s+/);
-  const own = words.find((word, index) => index > 0 || !/^(جمعية|مؤسسة|association|foundation)$/i.test(word)) ?? words[0] ?? '';
-  return Array.from(own.replace(/^ال/, ''))[0] ?? '';
-}
-
-function regionName(code: string, l: ReturnType<typeof textFor>['l']): string {
-  const region = regionByCode(code);
-  return region ? l(region.name) : code;
-}
-
-function StatsBand({ locale, stats }: { locale: Locale; stats: PlatformStats }) {
-  const { t, f } = textFor(locale);
-  const items: Array<[IconName, string, string]> = [
-    ['coins', f.money(stats.raisedMinor, 'EGP', { compact: true }), t('landing.stats.raised')],
-    ['check', f.number(stats.casesFunded), t('landing.stats.funded')],
-    ['users', f.number(stats.donors), t('landing.stats.donors')],
-    ['map-pin', f.number(stats.regionsCovered), t('landing.stats.regions')],
-  ];
-  return (
-    <section className="border-y border-border bg-card" aria-label={t('landing.stats.raised')}>
-      <dl className="container-page grid grid-cols-6 gap-x-4 gap-y-8 py-10 sm:gap-x-6 lg:grid-cols-4">
-        {/* Below lg the amount takes the whole first row («مليون ج.م» in KAF FODA sweeps wide), the rest share the next. */}
-        {items.map(([icon, value, label], index) => (
-          <div key={label} className={cn('flex flex-col gap-1 lg:col-span-1', index === 0 ? 'col-span-6' : 'col-span-2')}>
-            <dt className="order-2 inline-flex items-center gap-1.5 text-[0.95rem] text-muted-foreground sm:gap-2 sm:text-lg">
-              <Icon name={icon} size={19} className="text-primary" />
-              {label}
-            </dt>
-            <dd className="stat-digits order-1 font-display text-[1.85rem] font-bold leading-tight tabular-nums sm:text-4xl">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-/** Latest gifts across the platform (anonymous donors stay «فاعل خير») and the most urgent case. */
-function LiveBoard({ locale, feed, featured, now }: { locale: Locale; feed: LiveDonation[]; featured: CaseSummary[]; now: number }) {
-  const { t, f, l } = textFor(locale);
-  return (
-    <aside aria-labelledby="live-title" className="rounded-[1.4rem] border border-border bg-card p-5 shadow-lg">
-      <header className="mb-3 flex items-center justify-between">
-        <h2 id="live-title" className="inline-flex items-center gap-2 font-bold">
-          <span aria-hidden className="live-dot size-2 rounded-full bg-logo-ink" />
-          {t('landing.liveTitle')}
-        </h2>
-        <span className="text-xs text-muted-foreground">{t('common.live')}</span>
-      </header>
-      <ol className="flex flex-col">
-        {feed.map((gift) => {
-          const name = gift.displayName ? l(gift.displayName) : t('case.anonymous');
-          return (
-            <li key={gift.id} className="flex items-center gap-3 border-b border-border/60 py-3 last:border-0">
-              <span
-                aria-hidden
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-soft-foreground"
-              >
-                {gift.displayName ? name.trim().charAt(0) : <Icon name="heart" size={15} />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {t('landing.liveDonation', { name, amount: f.money(gift.amountMinor, gift.currency, { fractionDigits: 0 }) })}
-                </p>
-                <Link href={href(locale, `/cases/${gift.caseSlug}`)} className="block truncate text-xs text-muted-foreground hover:text-primary">
-                  {t('landing.liveTo', { title: l(gift.caseTitle) })}
-                </Link>
-              </div>
-              <time dateTime={gift.at} className="shrink-0 text-xs text-muted-foreground">
-                {f.relative(gift.at, now)}
-              </time>
-            </li>
-          );
-        })}
-      </ol>
-      {featured.length > 0 && (
-        <div className="mt-4">
-          <FeaturedRotator labels={featured.map((item) => l(item.title))}>
-            {featured.map((item) => (
-              <div key={item.id} className="flex h-full flex-col gap-3 rounded-card bg-muted/60 p-4">
-                {item.isUrgent && <p className="text-xs font-bold text-destructive">{t('case.urgent')}</p>}
-                <Link href={href(locale, `/cases/${item.slug}`)} className="font-bold hover:text-primary">
-                  {l(item.title)}
-                </Link>
-                <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} locale={locale} size="sm" />
-                <Link href={href(locale, `/cases/${item.slug}#donate`)} className={buttonClasses({ block: true, className: 'mt-auto' })}>
-                  <Icon name="heart" size={17} />
-                  {t('appOnly.cta')}
-                </Link>
-              </div>
-            ))}
-          </FeaturedRotator>
-        </div>
-      )}
-    </aside>
   );
 }

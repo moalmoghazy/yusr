@@ -23,7 +23,7 @@ import { DocumentRequestDialog, RequestDocumentsButton } from '@/components/docu
 import { DonateInApp } from '@/components/get-app';
 import { ShareCase } from '@/components/share-case';
 import { catalog } from '@/lib/api';
-import { href, isLocale } from '@/lib/i18n';
+import { isLocale } from '@/lib/i18n';
 import { OG_IMAGE } from '@/lib/og';
 import { requestOrigin } from '@/lib/origin';
 
@@ -258,10 +258,6 @@ export default async function CasePage({ params }: { params: Params }) {
               ))}
             </ul>
           )}
-          <Link href={href(locale, '/cases')} className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'mt-3' })}>
-            {t('case.similar')}
-            <Icon name="arrow-forward" size={16} />
-          </Link>
         </section>
       </aside>
     </div>

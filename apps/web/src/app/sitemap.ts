@@ -29,7 +29,7 @@ async function openCases(): Promise<CaseSummary[]> {
   return cases;
 }
 
-/** Home, catalog, the submission, About, join and help pages, and every open case, in both languages (with hreflang alternates). */
+/** Home, partners, the submission, About, join and help pages, and every open case, in both languages (with hreflang alternates). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const entry = (path: string, lastModified?: string): MetadataRoute.Sitemap[number] => ({
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cases = await openCases();
   return [
     entry(''),
-    entry('/cases'),
+    entry('/partners'),
     entry('/submit'),
     entry('/about'),
     entry('/join'),
