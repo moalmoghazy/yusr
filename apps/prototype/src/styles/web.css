@@ -3622,3 +3622,13 @@ html[lang='en'] .hero-title {
 .aurora-band-body {
   color: rgb(255 255 255 / 0.96);
 }
+
+/* A page's opening header: edge to edge, under the site header, fading into the page at the bottom. */
+.aurora-band.aurora-bleed {
+  margin: -69px 0 0;
+  padding-top: 69px;
+  padding-bottom: 48px;
+  border-radius: 0;
+  box-shadow: none;
+  mask-image: linear-gradient(to bottom, black calc(100% - 110px), transparent);
+}

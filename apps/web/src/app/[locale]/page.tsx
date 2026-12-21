@@ -30,7 +30,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
   return (
     <>
       {/* ---------------------------------------------------------------- hero */}
-      <section className="aurora-hero mx-2 mt-3 sm:mx-4">
+      <section className="aurora-hero aurora-bleed">
         <AuroraBackdrop />
         <div className="container-page relative grid grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="flex flex-col gap-7">
@@ -196,8 +196,8 @@ function PartnersMarquee({ locale, partners }: { locale: Locale; partners: Publi
   // Two identical passes: moving by exactly one pass, then starting over, looks endless.
   const items = [...pass, ...pass];
   return (
-    // A full-width band right above the stats, dressed like them (card background, top rule, page width).
-    <section aria-labelledby="partners-title" className="border-t border-border bg-card">
+    // Right under the header, on the page background so the header fades straight into it.
+    <section aria-labelledby="partners-title">
       <div className="container-page flex flex-col gap-4 py-10">
         <div className="flex flex-col gap-1.5">
           <h2 id="partners-title" className="font-display text-[1.9rem] font-bold leading-snug">

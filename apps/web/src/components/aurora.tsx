@@ -26,7 +26,7 @@ export function AuroraBackdrop({ className }: { className?: string }) {
 /** The top of an inner page: its title and lead on the living turquoise field, the rest of the page below. */
 export function PageHero({ title, body, children, className }: { title: ReactNode; body?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <section className={cn('aurora-hero mx-2 mt-3 sm:mx-4', className)}>
+    <section className={cn('aurora-hero aurora-bleed', className)}>
       <AuroraBackdrop />
       <div className="container-page relative flex flex-col gap-3 pb-14 pt-10 md:pb-16 md:pt-14">
         <h1 className="aurora-rise max-w-4xl font-display text-3xl font-bold leading-[1.35] md:text-[2.6rem]">{title}</h1>

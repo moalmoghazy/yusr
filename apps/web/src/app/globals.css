@@ -519,6 +519,22 @@ html[lang='ar'] .font-wordmark {
     border-radius: 2.75rem;
   }
 }
+/* A page's opening header: edge to edge, starting under the floating site header (so the turquoise
+   shows through its glass), and fading into the page at the bottom only. */
+.aurora-bleed {
+  --header-room: 4.625rem;
+  border-radius: 0;
+  box-shadow: none;
+  margin-top: calc(-1 * var(--header-room));
+  padding-top: var(--header-room);
+  padding-bottom: 3.5rem;
+  mask-image: linear-gradient(to bottom, black calc(100% - 7rem), transparent);
+}
+@media (min-width: 640px) {
+  .aurora-bleed {
+    --header-room: 4.75rem;
+  }
+}
 .aurora {
   position: absolute;
   inset: 0;

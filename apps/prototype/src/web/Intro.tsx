@@ -35,7 +35,7 @@ export function Aurora() {
 
 export function PageHero({ title, body, children }: { title: ReactNode; body?: ReactNode; children?: ReactNode }) {
   return (
-    <section className="aurora-band">
+    <section className="aurora-band aurora-bleed">
       <Aurora />
       <div className="container aurora-band-inner">
         <h1 className="aurora-in">{title}</h1>
@@ -91,7 +91,7 @@ export function IntroHome() {
   ];
   return (
     <>
-      <section className="aurora-band aurora-home">
+      <section className="aurora-band aurora-bleed aurora-home">
         <Aurora />
         <div className="container intro-hero">
           <div className="intro-hero-copy">
