@@ -53,8 +53,6 @@ function SiteHeader() {
     { page: 'home', label: t('nav.home') },
     { page: 'partners', label: t('nav.partners') },
     { page: 'about', label: t('nav.about') },
-    { page: 'join', label: t('nav.join') },
-    { page: 'submit', label: t('nav.submitCase') },
   ];
   const go = (page: WebPage) => {
     setMenu(false);
