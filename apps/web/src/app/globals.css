@@ -522,7 +522,8 @@ html[lang='ar'] .font-wordmark {
 /* A page's opening header: edge to edge, starting under the floating site header (so the turquoise
    shows through its glass), and fading into the page at the bottom only. */
 .aurora-bleed {
-  --header-room: 4.625rem;
+  /* The site header's height: two rows (logo, then links) below md, one row from md up. */
+  --header-room: 7.125rem;
   border-radius: 0;
   box-shadow: none;
   margin-top: calc(-1 * var(--header-room));
@@ -531,6 +532,11 @@ html[lang='ar'] .font-wordmark {
   mask-image: linear-gradient(to bottom, black calc(100% - 7rem), transparent);
 }
 @media (min-width: 640px) {
+  .aurora-bleed {
+    --header-room: 7.25rem;
+  }
+}
+@media (min-width: 768px) {
   .aurora-bleed {
     --header-room: 4.75rem;
   }
