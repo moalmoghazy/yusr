@@ -1,7 +1,7 @@
 import { LOCALES } from '@yusr/core';
 import { dirOf } from '@yusr/i18n';
 import { defaultTheme } from '@yusr/theme';
-import { cn, DemoBanner, textFor } from '@yusr/ui';
+import { cn, textFor } from '@yusr/ui';
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Reem_Kufi } from 'next/font/google';
 import { Suspense, type ReactNode } from 'react';
@@ -69,7 +69,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         >
           {t('a11y.skipToContent')}
         </a>
-        {site.demo && <DemoBanner locale={locale} />}
         <SiteHeader locale={locale} />
         {/* In a public demo, stream a loading state at once while the (possibly sleeping) API wakes up.
             A real deployment renders pages whole, so missing pages keep their 404 status. */}
