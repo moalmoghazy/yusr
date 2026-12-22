@@ -537,8 +537,22 @@ html[lang='ar'] .font-wordmark {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 7rem;
-  background: linear-gradient(to bottom, transparent, var(--background));
+  height: 11rem;
+  /* an S-curve (smoothstep), not a straight ramp, so the fade has no visible starting line */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--background) 0%, transparent) 0%,
+    color-mix(in srgb, var(--background) 2.8%, transparent) 10%,
+    color-mix(in srgb, var(--background) 10.4%, transparent) 20%,
+    color-mix(in srgb, var(--background) 21.6%, transparent) 30%,
+    color-mix(in srgb, var(--background) 35.2%, transparent) 40%,
+    color-mix(in srgb, var(--background) 50%, transparent) 50%,
+    color-mix(in srgb, var(--background) 64.8%, transparent) 60%,
+    color-mix(in srgb, var(--background) 78.4%, transparent) 70%,
+    color-mix(in srgb, var(--background) 89.6%, transparent) 80%,
+    color-mix(in srgb, var(--background) 97.2%, transparent) 90%,
+    color-mix(in srgb, var(--background) 100%, transparent) 100%
+  );
   pointer-events: none;
 }
 @media (min-width: 640px) {
@@ -778,9 +792,15 @@ html[lang='ar'] .font-wordmark {
    the floating logo, the shine, the WhatsApp ring and the scroll-driven reveals. The glass keeps its
    look with a lighter, more opaque pane, and the cards on the turquoise field are tinted instead of blurred. */
 @media (max-width: 767px), (pointer: coarse) {
+  /* No live blur on phones: Safari draws a big blurred layer in tiles, and the tile edges show as
+     hard lines while scrolling. The lights are soft radial gradients already. */
   .aurora-lights {
-    filter: blur(44px);
+    filter: none;
+    transform: none;
     will-change: auto;
+  }
+  .aurora-lights i {
+    width: 75%;
   }
   .aurora-lights i,
   .aurora-float,
