@@ -66,14 +66,14 @@ describe('demo seed', () => {
       const item = await db.read.cases.bySlug(seed.slug);
       assert.ok(item, seed.slug);
       assert.equal(item.raisedMinor, seedAmounts(seed).raisedMinor, `${seed.slug} raised`);
-      assert.equal(item.goalMinor, seedAmounts(seed).goalMinor, `${seed.slug} goal = need + Yusr’s 10%`);
+      assert.equal(item.goalMinor, seedAmounts(seed).goalMinor, `${seed.slug} goal = need`);
       const funds = await db.read.ledger.caseFund(item.id);
       const raised = funds.reduce((sum, fund) => sum + fund.raisedMinor, 0);
       assert.equal(raised, item.raisedMinor, `${seed.slug} ledger`);
       if (seed.payout === 'paid') {
         const planned = seed.plan.reduce((sum, line) => sum + line.amount * 100, 0);
         assert.equal(funds[0]?.disbursedMinor, planned, `${seed.slug} disbursed`);
-        assert.equal(funds[0]?.heldMinor, item.raisedMinor - planned - item.platformFeeMinor, `${seed.slug} keeps nothing back but Yusr’s fee`);
+        assert.equal(funds[0]?.heldMinor, item.raisedMinor - planned - item.platformFeeMinor, `${seed.slug} keeps nothing back`);
       }
     }
   });

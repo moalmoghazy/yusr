@@ -248,9 +248,14 @@ describe('ledger', () => {
 });
 
 describe('Yusr platform fee', () => {
-  it('adds 10% on top of what the partner needs', () => {
-    assert.deepEqual(caseAmountsFor(10_000_00), { needMinor: 10_000_00, platformFeeMinor: 1_000_00, goalMinor: 11_000_00 });
-    assert.equal(platformFeeFor(12_345), 1_235, 'rounded to the nearest minor unit');
+  it('takes nothing: the goal is exactly what the partner needs (since 2026-12-23)', () => {
+    assert.deepEqual(caseAmountsFor(10_000_00), { needMinor: 10_000_00, platformFeeMinor: 0, goalMinor: 10_000_00 });
+    assert.equal(platformFeeFor(12_345), 0);
+  });
+
+  it('still computes a recorded fee for older cases when given a rate', () => {
+    assert.deepEqual(caseAmountsFor(10_000_00, 1_000), { needMinor: 10_000_00, platformFeeMinor: 1_000_00, goalMinor: 11_000_00 });
+    assert.equal(platformFeeFor(12_345, 1_000), 1_235, 'rounded to the nearest minor unit');
     assert.equal(caseNeedMinor({ goalMinor: 11_000_00, platformFeeMinor: 1_000_00 }), 10_000_00);
   });
 

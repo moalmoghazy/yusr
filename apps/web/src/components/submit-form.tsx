@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  caseAmountsFor,
   CASE_CATEGORIES,
   CATEGORY_META,
   EGYPT_GOVERNORATES,
@@ -9,7 +8,6 @@ import {
   normalizeRegistrationNumber,
   normalizeYusrCode,
   parseAmountInput,
-  PLATFORM_FEE_BPS,
   SAUDI_REGIONS,
   toE164,
   toMinor,
@@ -519,14 +517,7 @@ export function SubmitForm({ locale, demoPartner = null }: { locale: Locale; dem
               />
               <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{f.currencyLabel(currency)}</span>
             </span>
-            {goalValid && goalMinor !== null && (
-              <span className="mt-1.5 block text-xs text-muted-foreground">
-                {t('submit.goalWithFee', {
-                  total: f.money(caseAmountsFor(goalMinor).goalMinor, currency, { fractionDigits: 0 }),
-                  percent: f.percent(PLATFORM_FEE_BPS / 100),
-                })}
-              </span>
-            )}
+            {goalValid && goalMinor !== null && <span className="mt-1.5 block text-xs text-muted-foreground">{t('submit.goalDirect')}</span>}
           </Field>
         </div>
 
@@ -633,10 +624,6 @@ export function SubmitForm({ locale, demoPartner = null }: { locale: Locale; dem
             [t('submit.fields.category'), t(`categories.${category}`)],
             [t('submit.fields.title'), title.trim() || '—'],
             [t('submit.fields.goal'), goalValid && goalMinor !== null ? f.money(goalMinor, currency) : '—'],
-            [
-              t('submit.goalForDonors', { percent: f.percent(PLATFORM_FEE_BPS / 100) }),
-              goalValid && goalMinor !== null ? f.money(caseAmountsFor(goalMinor).goalMinor, currency) : '—',
-            ],
             [t('submit.steps.documents'), [idDoc, proofDoc].flatMap((doc) => (doc ? [doc.name] : [])).join(locale === 'ar' ? '، ' : ', ') || '—'],
             [
               t('submit.fields.region'),

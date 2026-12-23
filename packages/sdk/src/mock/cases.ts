@@ -163,10 +163,9 @@ export const DEMO_PARTNER_REGISTRY: ReadonlyArray<{
   { registrationNumber: '0006/2026', region: 'EG-DK', contractSignedOn: '2026-10-28', yusrCode: 'YSR-BARAKA26', newBadge: true },
 ];
 
-/** The demo partner behind a seed case (stable per case). */
 /**
- * A seed's money in minor units. `goal` and `plan` in a seed are what the partner needs; donors are
- * asked for that plus Yusr's 10%, and `raised` grows by the same ratio so progress reads as written.
+ * A seed's money in minor units. `goal` and `plan` in a seed are what the partner needs, and since
+ * 2026-12-23 donors are asked for exactly that (Yusr takes no share); `raised` keeps the same ratio.
  */
 export function seedAmounts(seed: SeedCase): CaseAmounts & { raisedMinor: number } {
   const amounts = caseAmountsFor(toMinor(seed.goal, seed.currency));
@@ -175,6 +174,7 @@ export function seedAmounts(seed: SeedCase): CaseAmounts & { raisedMinor: number
   return { ...amounts, raisedMinor };
 }
 
+/** The demo partner behind a seed case (stable per case). */
 export function demoPartnerFor(slug: string): PartnerAssociation {
   const index = Math.max(
     0,

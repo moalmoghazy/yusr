@@ -81,7 +81,8 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const facts: Array<[string, ReactNode]> = [
     [t('admin.cases.goal'), f.money(item.goalMinor, item.currency)],
     [t('admin.caseDetail.need'), f.money(need, item.currency)],
-    [t('admin.caseDetail.fee'), f.money(item.platformFeeMinor, item.currency)],
+    // Only cases from before 2026-12-23 carry a Yusr fee; new cases take nothing.
+    ...(item.platformFeeMinor > 0 ? [[t('admin.caseDetail.fee'), f.money(item.platformFeeMinor, item.currency)] as [string, ReactNode]] : []),
     [t('admin.cases.raised'), f.money(item.raisedMinor, item.currency)],
     [t('admin.caseDetail.region'), <RegionLabel key="region" code={item.region} locale={locale} />],
     [t('admin.cases.submittedBy'), item.submittedBy.name],

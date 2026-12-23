@@ -2,12 +2,9 @@ import {
   CONTACT_CHANNELS,
   CURRENCY_META,
   DONATION_TYPES,
-  feeRuleFor,
-  grossUpForFee,
   methodsForCurrency,
   DEDICATION_MAX_LENGTH,
   parseAmountInput,
-  resolveProvider,
   toE164,
   toMinor,
   type CaseSummary,
@@ -79,7 +76,6 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
   const [amount, setAmount] = useState(() => digits(Math.min(presetMajor ?? meta.quickAmounts[1] ?? meta.quickAmounts[0]!, leftMajor)));
   const [type, setType] = useState<DonationType>('sadaqah');
   const [method, setMethod] = useState<PaymentMethod>(methods[0]!);
-  const [coverFees, setCoverFees] = useState(true);
   const [anonymous, setAnonymous] = useState(false);
   /** «إهداء»: who the gift is for, e.g. in memory of someone; shown on the receipt. */
   const [dedication, setDedication] = useState('');
@@ -105,9 +101,8 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
 
   const major = parseAmountInput(amount);
   const amountMinor = major === null ? null : toMinor(major, currency);
-  const provider = resolveProvider(method, currency);
-  const feeMinor = amountMinor && provider ? grossUpForFee(amountMinor, feeRuleFor(provider, method)) - amountMinor : 0;
-  const totalMinor = amountMinor ? amountMinor + (coverFees ? feeMinor : 0) : null;
+  // The association bears the gateway's fee (2026-12-23): the donor pays exactly the gift.
+  const totalMinor = amountMinor || null;
   const tooHigh = amountMinor !== null && amountMinor > left;
   const tooLow = amountMinor !== null && amountMinor < meta.minDonationMinor && amountMinor !== left;
 
@@ -134,7 +129,7 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
       amountMinor,
       currency,
       method,
-      coverFees,
+      coverFees: false,
       anonymous,
       type,
       dedication: dedication.trim() || null,
@@ -323,7 +318,6 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
         </Section>
 
         <View style={{ gap: 14 }}>
-          <SwitchRow value={coverFees} onValueChange={setCoverFees} label={t('donate.coverFees', { fee: f.money(feeMinor, currency) })} />
           <SwitchRow value={anonymous} onValueChange={setAnonymous} label={t('donate.anonymous')} hint={t('donate.anonymousHint')} />
         </View>
 
@@ -394,7 +388,6 @@ function DonateForm({ target, onClose }: { target: DonateTarget; onClose: () => 
         {totalMinor !== null && (
           <View style={[styles.summary, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, borderRadius: theme.radius.card }]}>
             <Row label={t('donate.summary.amount')} value={f.money(amountMinor ?? 0, currency)} />
-            {coverFees && feeMinor > 0 && <Row label={t('donate.summary.covered')} value={f.money(feeMinor, currency)} />}
             <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.border }} />
             <Row label={t('donate.summary.total')} value={f.money(totalMinor, currency)} strong />
           </View>

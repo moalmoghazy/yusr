@@ -700,11 +700,6 @@ function DonateSheet({
                 );
               })}
             </div>
-            <Switch
-              checked={draft.coverFees}
-              onChange={draft.setCoverFees}
-              label={t('donate.coverFees', { fee: f.money(draft.coverPreview, draft.currency) })}
-            />
             <label className="m-field">
               <span>
                 {t('donate.dedication')} <small>({t('common.optional')})</small>

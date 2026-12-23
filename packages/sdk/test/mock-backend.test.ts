@@ -52,22 +52,17 @@ describe('seeded demo data', () => {
     }
   });
 
-  it('adds Yusr’s 10% on top of each case’s need and books it as revenue once funded', () => {
+  it('asks donors for exactly each case’s need and books no Yusr revenue from gifts', () => {
     const balances = backend.read.accountBalances();
     for (const seed of SEED_CASES) {
       const item = backend.read.adminCases().find((entry) => entry.slug === seed.slug)!;
       const need = item.disbursements.reduce((sum, line) => sum + line.amountMinor, 0);
       if (seed.plan.length) assert.equal(need, toMinor(seed.goal, seed.currency), seed.slug);
-      assert.equal(item.platformFeeMinor, Math.round(toMinor(seed.goal, seed.currency) / 10), seed.slug);
-      assert.equal(item.goalMinor, toMinor(seed.goal, seed.currency) + item.platformFeeMinor, seed.slug);
+      assert.equal(item.platformFeeMinor, 0, seed.slug);
+      assert.equal(item.goalMinor, toMinor(seed.goal, seed.currency), seed.slug);
     }
-    const earned = backend.read
-      .adminCases()
-      .filter((item) => item.fundedAt)
-      .reduce((sum, item) => sum + item.platformFeeMinor, 0);
     const revenue = balances.filter((entry) => entry.account === ACCOUNTS.platformFees).reduce((sum, entry) => sum + entry.balanceMinor, 0);
-    assert.ok(earned > 0);
-    assert.equal(revenue, earned);
+    assert.equal(revenue, 0);
   });
 
   it('exposes only public cases in the catalog', () => {

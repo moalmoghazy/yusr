@@ -3,11 +3,13 @@ import { ACCOUNTS, assertBalanced, type Posting } from './ledger';
 import type { Currency } from './types';
 
 /**
- * Yusr's fee for marketing and collecting a partner's case: 10% added on top of the amount the
- * partner association asks for (VAT included). A case asking 10,000 is published with a goal of
- * 11,000; the 1,000 is Yusr's, the rest is paid out to the case's payees. Gateway fees are separate.
+ * Yusr takes nothing from a donation (2026-12-23). Under the associations law the company must never
+ * collect donation money: each gift goes to the partner association's own account, and a case's goal is
+ * exactly what the association asks for. Yusr is funded by an optional contribution that donors make
+ * separately (see contributions), never by a share of the gift. The 10% fee of 2026-10-22 is retired;
+ * cases funded before then keep their recorded `platformFeeMinor` for the books, new cases carry 0.
  */
-export const PLATFORM_FEE_BPS = 1_000;
+export const PLATFORM_FEE_BPS = 0;
 
 /** Yusr's share for a case that needs `needMinor` (rounded to the nearest minor unit). */
 export function platformFeeFor(needMinor: number, bps: number = PLATFORM_FEE_BPS): number {
