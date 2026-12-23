@@ -38,6 +38,25 @@ export interface FormatterOptions {
   timeZone?: string;
 }
 
+/**
+ * Some engines (Hermes on older Android) reject options such as `notation: 'compact'`. Rather than take the
+ * whole screen down, fall back to the plain number with the same fraction digits.
+ */
+function makeNumberFormat(tag: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  try {
+    const formatter = new Intl.NumberFormat(tag, opts);
+    formatter.format(1234.5);
+    return formatter;
+  } catch {
+    const { notation: _notation, compactDisplay: _compactDisplay, ...plain } = opts;
+    try {
+      return new Intl.NumberFormat(tag, { ...plain, maximumFractionDigits: plain.maximumFractionDigits ?? 0 });
+    } catch {
+      return new Intl.NumberFormat('en-US');
+    }
+  }
+}
+
 export function createFormatters(locale: Locale, options: FormatterOptions = {}): Formatters {
   const tag = intlTag(locale, options.numberingSystem);
   const timeZone = options.timeZone ?? 'Africa/Cairo';
@@ -46,7 +65,7 @@ export function createFormatters(locale: Locale, options: FormatterOptions = {})
     const key = JSON.stringify(opts);
     let formatter = cache.get(key);
     if (!formatter) {
-      formatter = new Intl.NumberFormat(tag, opts);
+      formatter = makeNumberFormat(tag, opts);
       cache.set(key, formatter);
     }
     return formatter;

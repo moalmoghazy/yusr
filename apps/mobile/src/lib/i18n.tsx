@@ -34,7 +34,7 @@ async function applyDirection(locale: Locale): Promise<void> {
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
   if (__DEV__) DevSettings.reload();
-  else await Updates.reloadAsync();
+  else await Updates.reloadAsync().catch(() => undefined);
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {

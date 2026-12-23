@@ -1859,5 +1859,6 @@ export const en: Messages = {
       close: 'Close',
     },
     offline: 'Couldn’t connect. Check your internet and try again.',
+    screenError: 'This screen couldn’t be shown. Send us a screenshot of this message so we can fix it.',
   },
 };

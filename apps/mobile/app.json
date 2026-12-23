@@ -96,6 +96,12 @@
         "projectId": "9e31c553-4576-4f05-8d88-f963bbbc1a9c"
       }
     },
-    "owner": "moalmoghazy"
+    "owner": "moalmoghazy",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9e31c553-4576-4f05-8d88-f963bbbc1a9c"
+    }
   }
 }

@@ -121,3 +121,19 @@ describe('locales', () => {
     assert.equal(t('common.donate'), 'تبرّع');
   });
 });
+
+it('falls back to plain numbers when the engine rejects compact notation (Hermes on older Android)', () => {
+  const Original = Intl.NumberFormat;
+  const Strict = function (this: unknown, tag?: string | string[], opts?: Intl.NumberFormatOptions) {
+    if (opts?.notation === 'compact') throw new RangeError('notation not supported');
+    return new Original(tag, opts);
+  } as unknown as typeof Intl.NumberFormat;
+  Intl.NumberFormat = Strict;
+  try {
+    const f = createFormatters('en');
+    assert.equal(f.compact(2973), '2,973');
+    assert.equal(f.money(137825600, 'EGP', { compact: true }), `EGP\u00a01,378,256`);
+  } finally {
+    Intl.NumberFormat = Original;
+  }
+});

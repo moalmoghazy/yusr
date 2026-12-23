@@ -2,6 +2,7 @@ import type { IconName } from '@yusr/ui/icons';
 import { Redirect, Tabs } from 'expo-router';
 import { GlassTabBar } from '@/components/GlassTabBar';
 import { Icon } from '@/components/Icon';
+import { ScreenError } from '@/components/ScreenError';
 import { useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
@@ -12,6 +13,9 @@ const TABS: ReadonlyArray<{ name: 'index' | 'explore' | 'donations' | 'profile';
   { name: 'donations', icon: 'receipt' },
   { name: 'profile', icon: 'user' },
 ];
+
+/** A tab that throws shows what went wrong instead of a blank screen. */
+export { ScreenError as ErrorBoundary };
 
 const ICONS = Object.fromEntries(TABS.map((tab) => [tab.name, tab.icon]));
 
