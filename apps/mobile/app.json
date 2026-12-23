@@ -91,7 +91,11 @@
       "apiUrl": "http://localhost:4000/v1",
       "showSupervision": true,
       "webUrl": "https://yusr.org",
-      "stripeMerchantCountry": "US"
-    }
+      "stripeMerchantCountry": "US",
+      "eas": {
+        "projectId": "9e31c553-4576-4f05-8d88-f963bbbc1a9c"
+      }
+    },
+    "owner": "moalmoghazy"
   }
 }
