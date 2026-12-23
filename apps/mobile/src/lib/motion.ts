@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Easing } from 'react-native';
 /**
  * The shared loop for the case covers' motion, as on the
  * website. One clock per loop drives every cover on screen, so a long list costs one animation, not
- * one per card; each cover reads it at its own phase. SVG props can't use the native driver.
+ * one per card; each cover reads it at its own phase. Runs on the native driver: covers animate plain views.
  */
 function loop(duration: number) {
   const value = new Animated.Value(0);
@@ -12,7 +12,7 @@ function loop(duration: number) {
   return () => {
     if (!started) {
       started = true;
-      Animated.loop(Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: false })).start();
+      Animated.loop(Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true })).start();
     }
     return value;
   };
