@@ -542,8 +542,8 @@ export const en: Messages = {
     },
     title: 'Support Yusr',
     eyebrow: 'Entirely optional',
-    headline: 'Your donation went to the association in full. Help us keep going.',
-    lead: 'Yusr takes nothing from your donations; they go straight to the association’s bank account. Checking cases, following up and running the app rely on contributions from people who believe in the idea, like you.',
+    headline: 'Yusr took nothing from your donation. Help us keep going.',
+    lead: 'Your donations go straight to the association’s bank account. Checking cases, following up and running the app rely on contributions from people who believe in the idea, like you.',
     points: {
       verify: 'Every case and its documents checked before it goes live',
       follow: 'Follow-up after payout, until we know the help arrived',
