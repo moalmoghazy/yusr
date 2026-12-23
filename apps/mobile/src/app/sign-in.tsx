@@ -1,13 +1,13 @@
 import { toE164, type DomainErrorCode } from '@yusr/core';
 import { phoneSchema } from '@yusr/core/schemas';
-import { SCRIPT_LOGO, SCRIPT_LOGO_BRAND } from '@yusr/theme';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { SPLASH_BACKGROUND } from '@/components/AppSplash';
+import { Aurora } from '@/components/Aurora';
+import { ScriptLogo } from '@/components/ScriptLogo';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
@@ -23,7 +23,7 @@ const errorCode = (error: unknown): DomainErrorCode | 'generic' =>
 
 /**
  * The way into the app, as on the website: the mobile number, then the 6-digit code sent to it (and, on a
- * first sign-in, the name to greet them by). No password. The logo sits on the opening screen's dark background
+ * first sign-in, the name to greet them by). No password. The white logo sits on the opening screen's turquoise «الشفق» field
  * above the form, so the app opens from the splash straight into it.
  */
 export default function SignIn() {
@@ -96,11 +96,8 @@ export default function SignIn() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[styles.hero, { paddingTop: insets.top + 48 }]} accessible accessibilityRole="image" accessibilityLabel={t('common.appName')}>
-          <Svg width={Math.round((logoHeight * SCRIPT_LOGO.width) / SCRIPT_LOGO.height)} height={logoHeight} viewBox={SCRIPT_LOGO.viewBox}>
-            {SCRIPT_LOGO.parts.map((part) => (
-              <Path key={part.id} d={part.fill} fill={part.color === 'ink' ? SCRIPT_LOGO_BRAND.ink : SCRIPT_LOGO_BRAND.accent} />
-            ))}
-          </Svg>
+          <Aurora variant="splash" />
+          <ScriptLogo height={logoHeight} ink={theme.colors.primaryForeground} />
         </View>
 
         <View style={[styles.sheet, { backgroundColor: theme.colors.background, paddingBottom: insets.bottom + 20 }]}>

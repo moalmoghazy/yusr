@@ -3,7 +3,7 @@ import { caseShareMessage } from '@yusr/i18n';
 import type { IconName } from '@yusr/ui/icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { CaseCover } from '@/components/CaseCover';
@@ -11,11 +11,12 @@ import { Countdown } from '@/components/Countdown';
 import { DocumentRequestSheet } from '@/components/DocumentRequestSheet';
 import { DonateSheet, type DonateTarget } from '@/components/DonateSheet';
 import { Icon } from '@/components/Icon';
-import { DonationProgress } from '@/components/Progress';
+import { ProgressRing } from '@/components/ProgressRing';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { Text } from '@/components/Text';
 import { api, WEB_URL } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { useReducedMotion } from '@/lib/motion';
 import { useTheme } from '@/lib/theme';
 import { useQuery } from '@/lib/use-query';
 
@@ -34,6 +35,8 @@ export default function CaseScreen() {
   const [donating, setDonating] = useState<DonateTarget | null>(null);
   const scroll = useRef<ScrollView>(null);
   const [transparencyY, setTransparencyY] = useState<number | null>(null);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (params.section === 'transparency' && transparencyY !== null) scroll.current?.scrollTo({ y: Math.max(0, transparencyY - 12), animated: true });
@@ -62,15 +65,33 @@ export default function CaseScreen() {
           ),
         }}
       />
-      <ScrollView
+      <Animated.ScrollView
         ref={scroll}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         contentContainerStyle={{ paddingBottom: open ? 110 + insets.bottom : 32 }}
         refreshControl={<RefreshControl refreshing={query.refreshing} onRefresh={query.refresh} tintColor={theme.colors.primary} />}
       >
-        <CaseCover category={item.category} seed={item.coverSeed} height={210} />
+        {/* The cover drifts slower than the page and stretches on pull-down (parallax), as in the prototype. */}
+        <View style={{ height: 210, overflow: 'hidden' }}>
+          <Animated.View
+            style={
+              reduced
+                ? undefined
+                : {
+                    transform: [
+                      { translateY: scrollY.interpolate({ inputRange: [-200, 0, 210], outputRange: [-100, 0, 90], extrapolateRight: 'clamp' }) },
+                      { scale: scrollY.interpolate({ inputRange: [-200, 0], outputRange: [1.9, 1], extrapolateRight: 'clamp' }) },
+                    ],
+                  }
+            }
+          >
+            <CaseCover category={item.category} seed={item.coverSeed} height={210} />
+          </Animated.View>
+        </View>
         <View style={{ padding: 20, gap: 18 }}>
           <Header item={item} />
-          <DonationProgress raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} donors={item.donorsCount} large />
+          <ProgressRing raisedMinor={item.raisedMinor} goalMinor={item.goalMinor} currency={item.currency} donors={item.donorsCount} />
           {item.status === 'funded' && <Notice icon="check" text={`${t('case.fundedNotice')} ${t('case.fundedNoticeLink')}.`} tone="gold" />}
           {item.status === 'paused' && <Notice icon="pause" text={t('case.pausedNotice')} tone="warning" />}
 
@@ -104,7 +125,7 @@ export default function CaseScreen() {
 
           <RecentDonors item={item} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {open && (
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 14), backgroundColor: theme.colors.card, borderTopColor: theme.colors.border }]}>

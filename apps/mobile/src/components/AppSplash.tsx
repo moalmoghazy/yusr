@@ -1,12 +1,15 @@
 import { defaultTheme, SCRIPT_LOGO, SCRIPT_LOGO_BRAND, toNativeTheme } from '@yusr/theme';
+import { Aurora } from './Aurora';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { Defs, Mask, Path } from 'react-native-svg';
 
-/** The opening screen's background: the dark scheme's, the same as the native splash (app.json). */
-export const SPLASH_BACKGROUND = toNativeTheme(defaultTheme, 'dark').colors.background;
+/** The opening screen's field: the brand turquoise, the same as the native splash (app.json), under the «الشفق» lights. */
+export const SPLASH_BACKGROUND = toNativeTheme(defaultTheme, 'light').colors.primary;
+/** The word in white on the turquoise field; the ḍamma keeps its sand. */
+const LOGO_INK = toNativeTheme(defaultTheme, 'light').colors.primaryForeground;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 /** Wide enough for the pen (round-capped) to cover each letter's full stroke, as on the website. */
@@ -40,7 +43,7 @@ export function penLength(d: string): number {
 }
 
 /**
- * The app's opening screen: on the dark background of the native splash, «يُسر» writes itself letter by letter
+ * The app's opening screen: on the turquoise «الشفق» field (drifting lights and the logo's flowing strokes), «يُسر» writes itself letter by letter
  * as in the website's header (ي and its dots, س, ر, then the ḍamma drops in). It stays until the writing is
  * done and the app is `ready`, then fades into the app. Under reduced motion the finished logo shows.
  */
@@ -106,6 +109,7 @@ export function AppSplash({ ready, onDone }: { ready: boolean; onDone: () => voi
       accessibilityLabel="يُسر"
     >
       <StatusBar style="light" />
+      <Aurora variant="splash" />
       <Svg width={width} height={LOGO_HEIGHT} viewBox={SCRIPT_LOGO.viewBox}>
         <Defs>
           {parts.map((part) =>
@@ -126,7 +130,7 @@ export function AppSplash({ ready, onDone }: { ready: boolean; onDone: () => voi
           )}
         </Defs>
         {parts.map((part) => {
-          const fill = part.color === 'ink' ? SCRIPT_LOGO_BRAND.ink : SCRIPT_LOGO_BRAND.accent;
+          const fill = part.color === 'ink' ? LOGO_INK : SCRIPT_LOGO_BRAND.accent;
           return part.pen ? (
             <Path key={part.id} d={part.fill} fill={fill} mask={`url(#pen-${part.id})`} />
           ) : (
