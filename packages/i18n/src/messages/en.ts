@@ -557,9 +557,12 @@ export const en: Messages = {
     subtitle:
       'Is your association registered with the Ministry of Social Solidarity and serving families in need? Send a request to join; once we agree, you list your cases on Yusr.',
     steps: {
-      apply: { title: 'Send the request', body: 'Your association’s details, registration number and contact person.' },
+      apply: { title: 'Send the request', body: 'Your association’s details, registration number, contact person and bank account.' },
       call: { title: 'We get in touch', body: 'Our team calls you within 48 hours to get to know you and review the association’s papers.' },
-      contract: { title: 'Sign the contract', body: 'We agree on how we work: field research, and payment straight to the providers.' },
+      contract: {
+        title: 'Sign the contract',
+        body: 'We agree on how we work and on field research. Gifts go straight to the association’s account and never pass through Yusr.',
+      },
       code: { title: 'Your Yusr code', body: 'You receive a code for your association to submit cases on the platform at any time.' },
     },
     fields: {
@@ -572,7 +575,16 @@ export const en: Messages = {
       contactEmail: 'Email (optional)',
       message: 'About the association (optional)',
       messagePlaceholder: 'What you work on, how many families you serve, and anything you would like us to know.',
+      bankName: 'Bank name',
+      accountHolder: 'Account holder',
+      accountHolderHint: 'The account must be in the association’s own name.',
+      iban: 'IBAN',
+      ibanHint: 'Starts with EG and has 29 characters; you’ll find it on your statement or in your bank’s app.',
+      fundraisingPermit: 'Fundraising permit number (if you have one)',
     },
+    bankTitle: 'The association’s account for gifts',
+    bankBody:
+      'Yusr collects no money: the payment gateway sends every gift straight to this account. We check it with you before activation, and any change to it is reviewed by our team.',
     send: 'Send the request',
     sentTitle: 'We received your request',
     sentBody: 'Thank you. The Yusr team will contact you within 48 hours on the contact person’s number.',
@@ -1355,6 +1367,15 @@ export const en: Messages = {
       addHint:
         'Adding it issues the association’s Yusr code. Anyone from the association submits its cases with the code and the registration number, without an account.',
       empty: 'No approved associations yet.',
+      bank: {
+        missing: 'No bank account: its gifts can’t arrive until one is added',
+        add: 'Add the association’s bank account',
+        change: 'Change the bank account',
+        confirm: 'I checked the account with the association, and it is in the association’s own name',
+        invalid: 'Check the bank, the account holder and the IBAN',
+        save: 'Save the account',
+        saved: 'The association’s account is saved, and the change is in the audit log',
+      },
       count: { one: '1 association', other: '{count} associations' },
       fields: {
         name: 'Association name',

@@ -180,6 +180,10 @@ export const partners = pgTable('partners', {
   newBadge: boolean('new_badge').notNull().default(false),
   /** Its card on the website (0013_partner_profile.sql). */
   profile: jsonb('profile').$type<PartnerProfile>(),
+  /** The association's own account for its donations (0020_partner_bank_accounts.sql); staff only. */
+  bankName: text('bank_name'),
+  accountHolder: text('account_holder'),
+  iban: text('iban'),
   createdBy: uuid('created_by')
     .notNull()
     .references(() => users.id),
@@ -199,6 +203,11 @@ export const partnerApplications = pgTable(
     contactPhone: text('contact_phone').notNull(),
     contactEmail: text('contact_email'),
     message: text('message'),
+    /** 0020_partner_bank_accounts.sql: null on requests from before direct routing. */
+    bankName: text('bank_name'),
+    accountHolder: text('account_holder'),
+    iban: text('iban'),
+    fundraisingPermit: text('fundraising_permit'),
     status: text('status').$type<PartnerApplicationStatus>().notNull().default('new'),
     handledBy: uuid('handled_by').references(() => users.id),
     handledAt: at('handled_at'),

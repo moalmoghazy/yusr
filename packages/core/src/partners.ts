@@ -60,6 +60,8 @@ export interface Partner {
   newBadge: boolean;
   /** Its card on the website, or null until staff write one. */
   profile: PartnerProfile | null;
+  /** Where donations to its cases go, straight from the gateway (staff only), or null until staff enter it. */
+  bankAccount: PartnerBankAccount | null;
   createdBy: { id: string; name: string };
   createdAt: string;
   updatedAt: string;
@@ -112,6 +114,45 @@ export function partnerLogoProblem(type: PartnerLogoType, bytes: Uint8Array): st
   }
 }
 
+/**
+ * The association's own bank account. Under the associations law Yusr never collects donation money:
+ * the gateway pays each gift straight into this account (direct routing). Staff only, never public.
+ */
+export interface PartnerBankAccount {
+  bankName: string;
+  /** The name on the account: it must be the association's own. */
+  accountHolder: string;
+  /** IBAN, upper case without spaces, e.g. EG380019000500000000263180002. */
+  iban: string;
+}
+
+/** Upper case, no spaces or dashes: how an IBAN is stored and compared. */
+export function normalizeIban(value: string): string {
+  return value.replace(/[\s-]/g, '').toUpperCase();
+}
+
+/** Lengths of the IBANs Yusr's partners use (Egypt, Saudi Arabia). */
+const IBAN_LENGTHS: Readonly<Record<string, number>> = { EG: 29, SA: 24 };
+
+/** A well-formed IBAN for a supported country, with a valid ISO 13616 check (mod 97). */
+export function isValidIban(value: string): boolean {
+  const iban = normalizeIban(value);
+  const length = IBAN_LENGTHS[iban.slice(0, 2)];
+  if (!length || iban.length !== length || !/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return false;
+  const rearranged = iban.slice(4) + iban.slice(0, 4);
+  let remainder = 0;
+  for (const char of rearranged) {
+    const digits = /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char;
+    for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
+  }
+  return remainder === 1;
+}
+
+/** Shown to staff in lists: the last four characters only. */
+export function maskIban(iban: string): string {
+  return `•••• ${iban.slice(-4)}`;
+}
+
 /** A request to join from an association (the website's «انضم كجمعية شريكة»), until staff handle it. */
 export const PARTNER_APPLICATION_STATUSES = ['new', 'contacted', 'approved', 'rejected'] as const;
 export type PartnerApplicationStatus = (typeof PARTNER_APPLICATION_STATUSES)[number];
@@ -127,6 +168,10 @@ export interface PartnerApplication {
   contactPhone: string;
   contactEmail: string | null;
   message: string | null;
+  /** The association's own account for its donations; null on requests from before 2026-12-23. */
+  bankAccount: PartnerBankAccount | null;
+  /** رقم ترخيص جمع المال, if the association has one. */
+  fundraisingPermit: string | null;
   status: PartnerApplicationStatus;
   /** Already in the approved registry under this رقم الإشهار. */
   alreadyPartner: boolean;

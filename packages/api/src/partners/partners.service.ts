@@ -13,10 +13,13 @@ import {
   DomainError,
   PUBLIC_CASE_STATUSES,
   generateYusrCode,
+  maskIban,
+  normalizeIban,
   partnerLogoProblem,
   type Partner,
   type PartnerApplication,
   type PartnerApplicationStatus,
+  type PartnerBankAccount,
   type PartnerCredentials,
   type PartnerLogoType,
   type PartnerStatus,
@@ -179,6 +182,9 @@ export class PartnersService {
         showcased: true,
         newBadge: true,
         profile: null,
+        bankName: input.bankAccount?.bankName.trim() ?? null,
+        accountHolder: input.bankAccount?.accountHolder.trim() ?? null,
+        iban: input.bankAccount ? normalizeIban(input.bankAccount.iban) : null,
         createdBy: actor.id,
         createdAt: now,
         updatedAt: now,
@@ -190,7 +196,14 @@ export class PartnersService {
         action: 'partner.created',
         entityType: 'partner',
         entityId: id,
-        after: { name: row.name, registrationNumber: row.registrationNumber, region: row.region, contractSignedOn: row.contractSignedOn, codeIssued: true },
+        after: {
+          name: row.name,
+          registrationNumber: row.registrationNumber,
+          region: row.region,
+          contractSignedOn: row.contractSignedOn,
+          codeIssued: true,
+          bankAccount: row.iban ? maskIban(row.iban) : null,
+        },
         ip: context.ip ?? null,
         requestId: context.requestId ?? null,
       });
@@ -219,13 +232,24 @@ export class PartnersService {
         ...(patch.contractSignedOn !== undefined ? { contractSignedOn: patch.contractSignedOn } : {}),
         ...(patch.contactName !== undefined ? { contactName: patch.contactName.trim() } : {}),
         ...(patch.contactPhone !== undefined ? { contactPhone: patch.contactPhone } : {}),
+        ...(patch.bankAccount !== undefined
+          ? {
+              bankName: patch.bankAccount?.bankName.trim() ?? null,
+              accountHolder: patch.bankAccount?.accountHolder.trim() ?? null,
+              iban: patch.bankAccount ? normalizeIban(patch.bankAccount.iban) : null,
+            }
+          : {}),
       };
       const changed = (Object.keys(next) as Array<keyof typeof next>).filter((key) => next[key] !== current[key]);
       if (changed.length === 0) return this.toPartner(tx, current, (await tx.partners.caseCounts()).get(id) ?? 0);
       await tx.partners.update(id, next);
-      // The contact's phone is personal data: the log says it changed, not what it is.
+      // The contact's phone is personal data: the log says it changed, not what it is. The account where
+      // donations go is the most sensitive field here: the log keeps its last four characters, so a change is
+      // always visible in the audit trail.
       const shown = (row: Partial<PartnerRow>) =>
-        Object.fromEntries(changed.map((key) => [key, key === 'contactPhone' ? 'changed' : row[key]])) as Record<string, unknown>;
+        Object.fromEntries(
+          changed.map((key) => [key, key === 'contactPhone' ? 'changed' : key === 'iban' && row.iban ? maskIban(row.iban) : row[key]]),
+        ) as Record<string, unknown>;
       await tx.audit.record({
         actorId: actor.id,
         actorRole: primaryRole(actor),
@@ -376,6 +400,10 @@ export class PartnersService {
       contactPhone: input.contactPhone,
       contactEmail: input.contactEmail?.trim() || null,
       message: input.message?.trim() || null,
+      bankName: input.bankAccount.bankName.trim(),
+      accountHolder: input.bankAccount.accountHolder.trim(),
+      iban: normalizeIban(input.bankAccount.iban),
+      fundraisingPermit: input.fundraisingPermit?.trim() || null,
       status: 'new',
       handledBy: null,
       handledAt: null,
@@ -475,6 +503,8 @@ export class PartnersService {
       contactPhone: row.contactPhone,
       contactEmail: row.contactEmail,
       message: row.message,
+      bankAccount: bankAccountOf(row),
+      fundraisingPermit: row.fundraisingPermit,
       status: row.status,
       alreadyPartner: partner !== null,
       handledBy: row.handledBy ? { id: row.handledBy, name: handler?.displayName ?? '—' } : null,
@@ -501,9 +531,15 @@ export class PartnersService {
       showcased: row.showcased,
       newBadge: row.newBadge,
       profile: row.profile,
+      bankAccount: bankAccountOf(row),
       createdBy: { id: row.createdBy, name: creator?.displayName ?? '—' },
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
   }
+}
+
+/** The association's account from a row's three columns (all set or all null). */
+function bankAccountOf(row: { bankName: string | null; accountHolder: string | null; iban: string | null }): PartnerBankAccount | null {
+  return row.bankName && row.accountHolder && row.iban ? { bankName: row.bankName, accountHolder: row.accountHolder, iban: row.iban } : null;
 }

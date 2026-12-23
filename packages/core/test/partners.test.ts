@@ -57,3 +57,24 @@ describe('«كود يُسر»', () => {
     }
   });
 });
+
+describe('the association’s bank account (direct routing)', () => {
+  it('accepts a real Egyptian or Saudi IBAN, with spaces, and stores it compact', async () => {
+    const { isValidIban, maskIban, normalizeIban } = await import('../src');
+    const { partnerBankAccountSchema } = await import('../src/schemas');
+    assert.ok(isValidIban('EG380019000500000000263180002'));
+    assert.ok(isValidIban('eg38 0019 0005 0000 0000 2631 8000 2'));
+    assert.ok(isValidIban('SA0380000000608010167519'));
+    assert.equal(normalizeIban('eg38 0019-0005'), 'EG3800190005');
+    assert.equal(maskIban('EG380019000500000000263180002'), '•••• 0002');
+    const parsed = partnerBankAccountSchema.parse({ bankName: 'البنك الأهلي', accountHolder: 'جمعية الخير', iban: 'EG38 0019 0005 0000 0000 2631 8000 2' });
+    assert.equal(parsed.iban, 'EG380019000500000000263180002');
+  });
+
+  it('refuses a mistyped or foreign IBAN', async () => {
+    const { isValidIban } = await import('../src');
+    assert.equal(isValidIban('EG380019000500000000263180003'), false, 'one digit off fails the check');
+    assert.equal(isValidIban('EG38001900050000000026318000'), false, 'too short');
+    assert.equal(isValidIban('GB82WEST12345698765432'), false, 'not a country our partners use');
+  });
+});

@@ -27,6 +27,8 @@ export async function applyAsPartner(_previous: JoinState, form: FormData): Prom
     contactPhone: toE164(text(form.get('contactPhone')), region.startsWith('SA-') ? 'SA' : 'EG'),
     contactEmail: text(form.get('contactEmail')),
     message: text(form.get('message')),
+    bankAccount: { bankName: text(form.get('bankName')), accountHolder: text(form.get('accountHolder')), iban: text(form.get('iban')) ?? '' },
+    fundraisingPermit: text(form.get('fundraisingPermit')),
   });
   if (!parsed.success) {
     return { status: 'error', code: 'VALIDATION_FAILED', fields: [...new Set(parsed.error.issues.map((issue) => String(issue.path[0] ?? '')))] };

@@ -157,6 +157,10 @@ export interface PartnerRow {
   newBadge: boolean;
   /** Its card on the website (0013), or null. */
   profile: PartnerProfile | null;
+  /** The association's own account for its donations (0020): all three set or all null. Staff only. */
+  bankName: string | null;
+  accountHolder: string | null;
+  iban: string | null;
   createdBy: Id;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -172,6 +176,11 @@ export interface PartnerApplicationRow {
   contactPhone: string;
   contactEmail: string | null;
   message: string | null;
+  /** 0020: all three set on requests since direct routing, all null before. */
+  bankName: string | null;
+  accountHolder: string | null;
+  iban: string | null;
+  fundraisingPermit: string | null;
   status: PartnerApplicationStatus;
   handledBy: Id | null;
   handledAt: Timestamp | null;

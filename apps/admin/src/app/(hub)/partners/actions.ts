@@ -1,7 +1,7 @@
 'use server';
 
 import { toE164 } from '@yusr/core';
-import { createPartnerSchema, idSchema } from '@yusr/core/schemas';
+import { createPartnerSchema, idSchema, partnerBankAccountSchema } from '@yusr/core/schemas';
 import { textFor } from '@yusr/ui';
 import { revalidatePath } from 'next/cache';
 import { formId, text } from '@/lib/form';
@@ -65,6 +65,22 @@ export async function regeneratePartnerCode(_previous: PartnerActionResult, form
   if (!result?.ok) return result;
   revalidatePath('/partners');
   return { ok: true, message: t('admin.partners.regenerated'), code };
+}
+
+/**
+ * Sets the association's own account, where the gateway pays its donations (direct routing). The moderator
+ * confirms they checked it with the association; the API logs every change by the IBAN's last four only.
+ */
+export async function setPartnerBankAccount(_previous: PartnerActionResult, form: FormData): Promise<PartnerActionResult> {
+  const { t } = textFor(await hubLocale());
+  const partnerId = formId(form, 'partnerId');
+  if (text(form, 'confirm') !== 'on') return { ok: false, message: t('admin.partners.bank.confirm') };
+  const parsed = partnerBankAccountSchema.safeParse({ bankName: text(form, 'bankName'), accountHolder: text(form, 'accountHolder'), iban: text(form, 'iban') });
+  if (!partnerId || !parsed.success) return { ok: false, message: t('admin.partners.bank.invalid') };
+  const api = await adminApi();
+  const result = await attempt(() => api.updatePartner(partnerId, { bankAccount: parsed.data }), t('admin.partners.bank.saved'));
+  if (result?.ok) revalidatePath('/partners');
+  return result;
 }
 
 /** Marks a join request («انضم كجمعية شريكة») as contacted, approved or rejected. */

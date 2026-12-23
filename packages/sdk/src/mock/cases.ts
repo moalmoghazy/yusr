@@ -10,6 +10,7 @@ import {
   type FollowupOutcome,
   type Localized,
   type PartnerAssociation,
+  type PartnerBankAccount,
   type PartnerProfile,
   type PayeeType,
 } from '@yusr/core';
@@ -172,6 +173,27 @@ export function seedAmounts(seed: SeedCase): CaseAmounts & { raisedMinor: number
   const raised = toMinor(seed.raised, seed.currency);
   const raisedMinor = seed.raised >= seed.goal ? amounts.goalMinor : Math.round((raised * amounts.goalMinor) / amounts.needMinor);
   return { ...amounts, raisedMinor };
+}
+
+/** Fictional but well-formed IBANs (they pass the mod-97 check) for the demo partners, in registry order. */
+const DEMO_IBANS = [
+  'EG095260181590830166131860913',
+  'EG819099603082462819482199351',
+  'EG458190937865797543231948757',
+  'EG794911862527601895559797114',
+  'EG447104974650752917034236671',
+  'EG212768426846563212233079244',
+  'EG760268599528907866661760313',
+];
+const DEMO_BANKS = ['البنك الأهلي المصري', 'بنك مصر', 'بنك القاهرة', 'البنك الزراعي المصري'];
+
+/** A demo partner's own account for its donations (direct routing); demo data only. */
+export function demoBankAccountFor(registrationNumber: string, name: string): PartnerBankAccount {
+  const index = Math.max(
+    0,
+    DEMO_PARTNER_REGISTRY.findIndex((entry) => entry.registrationNumber === registrationNumber),
+  );
+  return { bankName: DEMO_BANKS[index % DEMO_BANKS.length]!, accountHolder: name, iban: DEMO_IBANS[index % DEMO_IBANS.length]! };
 }
 
 /** The demo partner behind a seed case (stable per case). */

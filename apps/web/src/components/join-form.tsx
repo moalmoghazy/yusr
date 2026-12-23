@@ -113,6 +113,58 @@ export function JoinForm({ locale }: { locale: Locale }) {
           className={cn(control, 'h-11 text-start')}
         />
       </Field>
+      <fieldset className="flex flex-col gap-4 rounded-card border border-border bg-muted/40 p-4">
+        <legend className="px-1 text-sm font-bold">{t('join.bankTitle')}</legend>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t('join.bankBody')}</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label={t('join.fields.bankName')} htmlFor={`${ids}-bank`}>
+            <input
+              id={`${ids}-bank`}
+              name="bankName"
+              required
+              minLength={2}
+              maxLength={80}
+              aria-invalid={invalid('bankAccount') || undefined}
+              className={cn(control, 'h-11')}
+            />
+          </Field>
+          <Field label={t('join.fields.accountHolder')} htmlFor={`${ids}-holder`} hint={t('join.fields.accountHolderHint')}>
+            <input
+              id={`${ids}-holder`}
+              name="accountHolder"
+              required
+              minLength={3}
+              maxLength={120}
+              aria-invalid={invalid('bankAccount') || undefined}
+              className={cn(control, 'h-11')}
+            />
+          </Field>
+        </div>
+        <Field label={t('join.fields.iban')} htmlFor={`${ids}-iban`} hint={t('join.fields.ibanHint')}>
+          <input
+            id={`${ids}-iban`}
+            name="iban"
+            required
+            dir="ltr"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={40}
+            placeholder="EG00 0000 0000 0000 0000 0000 0000 0"
+            aria-invalid={invalid('bankAccount') || undefined}
+            className={cn(control, 'h-11 text-start font-mono uppercase tracking-wide')}
+          />
+        </Field>
+        <Field label={t('join.fields.fundraisingPermit')} htmlFor={`${ids}-permit`}>
+          <input
+            id={`${ids}-permit`}
+            name="fundraisingPermit"
+            maxLength={60}
+            dir="ltr"
+            aria-invalid={invalid('fundraisingPermit') || undefined}
+            className={cn(control, 'h-11 text-start')}
+          />
+        </Field>
+      </fieldset>
       <Field label={t('join.fields.message')} htmlFor={`${ids}-message`}>
         <textarea
           id={`${ids}-message`}

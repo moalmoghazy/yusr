@@ -26,6 +26,7 @@ import {
 import {
   DEMO_PARTNER_LOGOS,
   DEMO_PARTNER_REGISTRY,
+  demoBankAccountFor,
   DEMO_PARTNERS,
   demoPartnerFor,
   DONORS,
@@ -212,6 +213,7 @@ export async function seedDemo(tx: Tx, options: { now: Date; cipher: FieldCipher
       codeHash: yusrCodeHash(codePepper, registry.yusrCode),
       codeCipher: cipher.encrypt(registry.yusrCode, `partner-code:${id}`),
       codeIssuedAt: at,
+      ...(({ bankName, accountHolder, iban }) => ({ bankName, accountHolder, iban }))(demoBankAccountFor(partner.registrationNumber, partner.name)),
       createdBy: staffId('u_youssef'),
       createdAt: at,
       updatedAt: at,

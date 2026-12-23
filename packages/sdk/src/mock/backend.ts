@@ -36,6 +36,7 @@ import {
   generateYusrCode,
   partnerLogoProblem,
   isPubliclyVisible,
+  normalizeIban,
   normalizeRegistrationNumber,
   normalizeYusrCode,
   permissionsFor,
@@ -116,7 +117,7 @@ import type {
 } from '@yusr/core/schemas';
 import type { AdminClient, LedgerQuery, YusrClient } from '../client';
 import { DEMO_PARTNER_LOGOS } from './partner-logos';
-import { DEMO_PARTNER_REGISTRY, DEMO_PARTNERS, demoPartnerFor, SEED_CASES, seedAmounts, type SeedCase } from './cases';
+import { DEMO_PARTNER_REGISTRY, DEMO_PARTNERS, demoBankAccountFor, demoPartnerFor, SEED_CASES, seedAmounts, type SeedCase } from './cases';
 import { CURRENT_DONOR, DONORS, STAFF, VOLUNTEERS, type SeedDonor } from './people';
 import { createRandom, type Random } from './random';
 
@@ -1307,6 +1308,12 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
       contactPhone: input.contactPhone,
       contactEmail: input.contactEmail?.trim() || null,
       message: input.message?.trim() || null,
+      bankAccount: {
+        bankName: input.bankAccount.bankName.trim(),
+        accountHolder: input.bankAccount.accountHolder.trim(),
+        iban: normalizeIban(input.bankAccount.iban),
+      },
+      fundraisingPermit: input.fundraisingPermit?.trim() || null,
       status: 'new',
       handledBy: null,
       handledAt: null,
@@ -1350,6 +1357,7 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
       showcased: true,
       newBadge: registry.newBadge ?? false,
       profile: registry.profile ?? null,
+      bankAccount: demoBankAccountFor(partner.registrationNumber, partner.name),
       createdBy: { id: youssef.id, name: youssef.name.ar },
       createdAt: at,
       updatedAt: at,
@@ -1943,6 +1951,7 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
           showcased: true,
           newBadge: true,
           profile: null,
+          bankAccount: input.bankAccount ? { ...input.bankAccount, iban: normalizeIban(input.bankAccount.iban) } : null,
           createdBy: { id: actor.id, name: actor.name },
           createdAt: at,
           updatedAt: at,
@@ -1964,7 +1973,13 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
         if (partners.some((entry) => entry.id !== partnerId && entry.registrationNumber === registrationNumber)) {
           throw new DomainError('VALIDATION_FAILED', 'A partner with this registration number already exists', { field: 'registrationNumber' });
         }
-        const next = { ...current, ...patch, registrationNumber, updatedAt: iso(clock()) };
+        const bankAccount =
+          patch.bankAccount === undefined
+            ? current.bankAccount
+            : patch.bankAccount
+              ? { ...patch.bankAccount, iban: normalizeIban(patch.bankAccount.iban) }
+              : null;
+        const next = { ...current, ...patch, registrationNumber, bankAccount, updatedAt: iso(clock()) };
         partners.splice(partners.indexOf(current), 1, next);
         // Its cases show the registry's name and number.
         for (const item of state.cases.values()) {

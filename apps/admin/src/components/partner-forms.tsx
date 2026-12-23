@@ -1,9 +1,16 @@
 'use client';
 
-import { EGYPT_GOVERNORATES, SAUDI_REGIONS, type Locale, type PartnerApplicationStatus, type PartnerStatus } from '@yusr/core';
+import { EGYPT_GOVERNORATES, SAUDI_REGIONS, type Locale, type PartnerApplicationStatus, type PartnerBankAccount, type PartnerStatus } from '@yusr/core';
 import { buttonClasses, cn, Icon, textFor } from '@yusr/ui';
 import { useActionState, useState } from 'react';
-import { createPartner, regeneratePartnerCode, setApplicationStatus, setPartnerStatus, type PartnerActionResult } from '@/app/(hub)/partners/actions';
+import {
+  createPartner,
+  regeneratePartnerCode,
+  setApplicationStatus,
+  setPartnerBankAccount,
+  setPartnerStatus,
+  type PartnerActionResult,
+} from '@/app/(hub)/partners/actions';
 
 const control =
   'h-10 w-full rounded-control border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40';
@@ -190,5 +197,54 @@ export function ApplicationStatusForm({ locale, applicationId, status }: { local
       </div>
       <Result result={result} />
     </form>
+  );
+}
+
+/**
+ * The association's own account, where the gateway pays its donations (direct routing). Opens with what the
+ * association gave in its request, if any; saving needs the moderator to confirm they checked it.
+ */
+export function BankAccountForm({ locale, partnerId, current }: { locale: Locale; partnerId: string; current: PartnerBankAccount | null }) {
+  const { t } = textFor(locale);
+  const [result, action, pending] = useActionState<PartnerActionResult, FormData>(setPartnerBankAccount, null);
+  return (
+    <details className="group w-full" open={current === null}>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary">
+        <Icon name="landmark" size={15} />
+        {current ? t('admin.partners.bank.change') : t('admin.partners.bank.add')}
+      </summary>
+      <form action={action} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <input type="hidden" name="partnerId" value={partnerId} />
+        <Field label={t('join.fields.bankName')}>
+          <input name="bankName" required minLength={2} maxLength={80} dir="auto" defaultValue={current?.bankName} className={control} />
+        </Field>
+        <Field label={t('join.fields.accountHolder')}>
+          <input name="accountHolder" required minLength={3} maxLength={120} dir="auto" defaultValue={current?.accountHolder} className={control} />
+        </Field>
+        <Field label={t('join.fields.iban')} wide>
+          <input
+            name="iban"
+            required
+            maxLength={40}
+            dir="ltr"
+            autoComplete="off"
+            spellCheck={false}
+            defaultValue={current?.iban}
+            className={cn(control, 'text-start font-mono uppercase')}
+          />
+        </Field>
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm sm:col-span-2">
+          <input type="checkbox" name="confirm" required className="mt-1 size-4 accent-[var(--primary)]" />
+          <span>{t('admin.partners.bank.confirm')}</span>
+        </label>
+        <div className="flex flex-col items-start gap-1 sm:col-span-2">
+          <button type="submit" disabled={pending} className={buttonClasses({ size: 'sm' })}>
+            <Icon name="check" size={15} />
+            {t('admin.partners.bank.save')}
+          </button>
+          <Result result={result} />
+        </div>
+      </form>
+    </details>
   );
 }

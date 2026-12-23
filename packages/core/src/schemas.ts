@@ -11,7 +11,9 @@ import { FOLLOWUP_KINDS, FOLLOWUP_OUTCOMES } from './followups';
 import { CONTRIBUTOR_MESSAGE_KINDS, CONTRIBUTOR_MESSAGE_MAX_LENGTH } from './contributor-messages';
 import { OVERSIGHT_AREAS, OVERSIGHT_VERDICTS } from './oversight';
 import {
+  isValidIban,
   isYusrCode,
+  normalizeIban,
   normalizeRegistrationNumber,
   normalizeYusrCode,
   PARTNER_APPLICATION_STATUSES,
@@ -139,6 +141,13 @@ export const partnerCredentialsSchema = z.object({ registrationNumber: registrat
 /** A YYYY-MM-DD calendar day (a contract's signing date). */
 const calendarDay = z.iso.date();
 
+/** The association's own account for its donations (direct routing); the IBAN is checked (mod 97). */
+export const partnerBankAccountSchema = z.object({
+  bankName: z.string().trim().min(2).max(80),
+  accountHolder: z.string().trim().min(3).max(120),
+  iban: z.string().transform(normalizeIban).refine(isValidIban, { message: 'Not a valid IBAN' }),
+});
+
 export const createPartnerSchema = z.object({
   name: z.string().trim().min(3).max(120),
   registrationNumber: registrationNumberSchema,
@@ -146,6 +155,7 @@ export const createPartnerSchema = z.object({
   contractSignedOn: calendarDay,
   contactName: z.string().trim().min(2).max(80),
   contactPhone: phoneSchema,
+  bankAccount: partnerBankAccountSchema.nullish(),
 });
 export type CreatePartnerInput = z.infer<typeof createPartnerSchema>;
 
@@ -234,6 +244,9 @@ export const partnerApplicationSchema = z.object({
   contactPhone: phoneSchema,
   contactEmail: z.email().max(200).nullish(),
   message: z.string().trim().max(1000).nullish(),
+  /** Donations go straight to this account, so a request without one can't be approved. */
+  bankAccount: partnerBankAccountSchema,
+  fundraisingPermit: z.string().trim().max(60).nullish(),
 });
 export type PartnerApplicationInput = z.infer<typeof partnerApplicationSchema>;
 

@@ -246,6 +246,8 @@ describe('join requests («انضم كجمعية شريكة»)', () => {
     contactPhone: '+201011112222',
     contactEmail: 'nour@example.org',
     message: 'نخدم ٣٠٠ أسرة في الإسكندرية',
+    bankAccount: { bankName: 'البنك الأهلي المصري', accountHolder: 'جمعية النور للتنمية', iban: 'EG380019000500000000263180002' },
+    fundraisingPermit: '45/2026',
   };
 
   it('takes a request without an account and tells the team, without the contact details in the log', async () => {
@@ -266,6 +268,8 @@ describe('join requests («انضم كجمعية شريكة»)', () => {
     assert.equal(first?.status, 'new');
     assert.equal(first?.contactPhone, '+201011112222');
     assert.equal(first?.alreadyPartner, false);
+    assert.equal(first?.bankAccount?.iban, 'EG380019000500000000263180002', 'the account donations will go to');
+    assert.equal(first?.fundraisingPermit, '45/2026');
     await rejects(partners.setApplicationStatus(first!.id, 'contacted', { actor: actorOf(USERS.auditor) }), 'FORBIDDEN');
     const contacted = await partners.setApplicationStatus(first!.id, 'contacted', { actor: moderator });
     assert.equal(contacted.status, 'contacted');
@@ -304,5 +308,23 @@ describe('a partner’s card on the website', () => {
     assert.equal(partnerProfileSchema.safeParse(profile).success, true);
     assert.equal(partnerProfileSchema.safeParse({ ...profile, about: { ar: '', en: 'Only English here, long enough.' } }).success, false);
     assert.equal(partnerProfileSchema.safeParse({ about: profile.about, giving: { ar: profile.giving.ar } }).success, true);
+  });
+});
+
+describe('the partner’s bank account (direct routing)', () => {
+  it('is set by staff, and every change shows in the audit log by its last four characters only', async () => {
+    const { partners, db } = await setupPartners();
+    const first = await partners.create(newPartner(), { actor: moderator });
+    assert.equal(first.bankAccount, null, 'staff add it once the account is confirmed');
+    const updated = await partners.update(
+      first.id,
+      { bankAccount: { bankName: 'بنك مصر', accountHolder: first.name, iban: 'EG38 0019 0005 0000 0000 2631 8000 2' } },
+      { actor: moderator },
+    );
+    assert.equal(updated.bankAccount?.iban, 'EG380019000500000000263180002');
+    const [entry] = await db.read.audit.list({ limit: 1, entityType: 'partner' });
+    assert.equal(entry?.action, 'partner.updated');
+    assert.match(JSON.stringify(entry?.after), /•••• 0002/);
+    assert.doesNotMatch(JSON.stringify(entry), /EG380019000500000000263180002/);
   });
 });

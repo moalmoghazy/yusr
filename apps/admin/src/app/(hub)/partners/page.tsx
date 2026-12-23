@@ -2,7 +2,7 @@ import { regionByCode, type PartnerApplicationStatus, type PartnerStatus } from 
 import { Badge, Icon, textFor, type BadgeTone } from '@yusr/ui';
 import type { Metadata } from 'next';
 import { NoAccess } from '@/components/no-access';
-import { ApplicationStatusForm, CodeChip, CreatePartnerForm, PartnerStatusForm, RegenerateCodeForm } from '@/components/partner-forms';
+import { ApplicationStatusForm, BankAccountForm, CodeChip, CreatePartnerForm, PartnerStatusForm, RegenerateCodeForm } from '@/components/partner-forms';
 import { hubLocale, hubText } from '@/lib/i18n';
 import { adminApi, currentStaff } from '@/lib/session';
 
@@ -94,6 +94,32 @@ export default async function PartnersPage() {
                     </a>
                   )}
                 </div>
+                {request.bankAccount && (
+                  <dl className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-control border border-border p-3 text-sm sm:grid-cols-2">
+                    <div className="flex flex-col gap-0.5 sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">{t('join.bankTitle')}</dt>
+                      <dd dir="ltr" className="text-start font-mono tracking-wide">
+                        {request.bankAccount.iban}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <dt className="text-xs text-muted-foreground">{t('join.fields.bankName')}</dt>
+                      <dd dir="auto">{request.bankAccount.bankName}</dd>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <dt className="text-xs text-muted-foreground">{t('join.fields.accountHolder')}</dt>
+                      <dd dir="auto">{request.bankAccount.accountHolder}</dd>
+                    </div>
+                    {request.fundraisingPermit && (
+                      <div className="flex flex-col gap-0.5 sm:col-span-2">
+                        <dt className="text-xs text-muted-foreground">{t('join.fields.fundraisingPermit')}</dt>
+                        <dd dir="ltr" className="text-start font-mono">
+                          {request.fundraisingPermit}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
                 {request.message && (
                   <p className="whitespace-pre-line rounded-control bg-muted/60 p-3 text-sm leading-relaxed" dir="auto">
                     {request.message}
@@ -192,12 +218,31 @@ export default async function PartnersPage() {
                     <dd className="tabular-nums">{f.number(partner.casesCount)}</dd>
                   </div>
                   <div className="flex flex-col gap-0.5 sm:col-span-2">
+                    <dt className="text-xs text-muted-foreground">{t('join.bankTitle')}</dt>
+                    <dd>
+                      {partner.bankAccount ? (
+                        <>
+                          <span dir="ltr" className="font-mono tracking-wide">
+                            {partner.bankAccount.iban}
+                          </span>
+                          <span className="block text-xs text-muted-foreground" dir="auto">
+                            {partner.bankAccount.bankName} · {partner.bankAccount.accountHolder}
+                          </span>
+                        </>
+                      ) : (
+                        <Badge tone="warning">{t('admin.partners.bank.missing')}</Badge>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex flex-col gap-0.5 sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">{t('admin.partners.fields.createdBy')}</dt>
                     <dd>
                       {partner.createdBy.name} · <time dateTime={partner.createdAt}>{f.date(partner.createdAt, 'medium')}</time>
                     </dd>
                   </div>
                 </dl>
+
+                <BankAccountForm locale={locale} partnerId={partner.id} current={partner.bankAccount} />
 
                 <div className="flex flex-wrap items-start gap-2 border-t border-border pt-3">
                   <PartnerStatusForm locale={locale} partnerId={partner.id} status={partner.status} />
