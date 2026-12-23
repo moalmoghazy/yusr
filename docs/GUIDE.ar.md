@@ -724,6 +724,7 @@ eas submit --profile production --platform ios       # ثم android
 ```
 
 - `--profile preview` يبني نسخة للتجربة الداخلية (ملف APK لأندرويد) قبل المتاجر.
+- `--profile demo` يبني ملف APK لأندرويد متصل بالنسخة التجريبية (`yusr-api.vercel.app`) للتجربة على تليفونك: `eas build -p android --profile demo`، وفي الآخر يظهر رابط ورمز QR لتحميل الملف.
 - التعديلات على الشاشات والنصوص فقط تُرسل للمستخدمين فورًا بدون مراجعة متجر: `eas update --channel production`.
   أي تعديل في المكتبات الأصلية أو `app.json` يحتاج بناءً جديدًا.
 
