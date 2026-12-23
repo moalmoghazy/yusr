@@ -12,7 +12,6 @@ import { DonateSheet, type DonateTarget } from '@/components/DonateSheet';
 import { Icon } from '@/components/Icon';
 import { ScriptLogo } from '@/components/ScriptLogo';
 import { ErrorState, Loading } from '@/components/States';
-import { SupervisionBadge } from '@/components/SupervisionBadge';
 import { Text } from '@/components/Text';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
@@ -27,8 +26,7 @@ interface HomeData {
 }
 
 /**
- * Home: the turquoise «الشفق» header (greeting, promise and the numbers on glass), then the regulator line,
- * urgent cases in a carousel that tilts and scales as it scrolls, and cases close to their goal.
+ * Home: the turquoise «الشفق» header (greeting, promise and the numbers on glass), then urgent cases in a carousel that tilts and scales as it scrolls, and cases close to their goal.
  */
 export default function Home() {
   const theme = useTheme();
@@ -57,6 +55,8 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      {/* Turquoise behind the very top edge, so no sliver of the page shows above the header on Android. */}
+      <View pointerEvents="none" style={[styles.topFill, { height: insets.top + 60, backgroundColor: theme.colors.primary }]} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 + tabBarInset, gap: 22 }}
         refreshControl={<RefreshControl refreshing={query.refreshing} onRefresh={query.refresh} tintColor={theme.colors.primary} />}
@@ -105,10 +105,6 @@ export default function Home() {
               ))}
             </View>
           )}
-        </View>
-
-        <View style={styles.pad}>
-          <SupervisionBadge />
         </View>
 
         {query.loading && !data ? (
@@ -198,6 +194,7 @@ function SectionHeader({ title, icon, onSeeAll }: { title: string; icon: 'clock'
 }
 
 const styles = StyleSheet.create({
+  topFill: { position: 'absolute', top: 0, start: 0, end: 0 },
   hero: { gap: 18, paddingBottom: 26, overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 },
   shadow: { textShadowColor: 'rgba(0,0,0,0.18)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
   hello: { alignItems: 'flex-end', maxWidth: '55%' },

@@ -138,18 +138,23 @@ function ScriptLogoOnDark({ height }: { height: number }) {
   );
 }
 
-/** The soft turquoise light behind the logo. */
+/**
+ * The soft turquoise light behind the logo. The Svg gets explicit 100% sizes inside a full-cover view: sized
+ * by style alone, Android measured it short and the light ended on a hard edge on one side.
+ */
 function Glow() {
   return (
-    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <RadialGradient id="glow" cx="50%" cy="22%" r="60%">
-          <Stop offset="0" stopColor={SCRIPT_LOGO_BRAND.ink} stopOpacity={0.35} />
-          <Stop offset="1" stopColor={SCRIPT_LOGO_BRAND.ink} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill="url(#glow)" />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <RadialGradient id="glow" cx="50%" cy="22%" r="60%">
+            <Stop offset="0" stopColor={SCRIPT_LOGO_BRAND.ink} stopOpacity={0.35} />
+            <Stop offset="1" stopColor={SCRIPT_LOGO_BRAND.ink} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#glow)" />
+      </Svg>
+    </View>
   );
 }
 

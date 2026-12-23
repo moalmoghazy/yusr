@@ -62,7 +62,7 @@ export function Aurora({ variant = 'hero', flow = true }: { variant?: Variant; f
       {lights.map((light, index) => (
         <DriftingLight key={index} id={`aurora-${variant}-${index}`} light={light} still={reduced} />
       ))}
-      {flow && <FlowStrokes highlight={theme.colors.highlight} />}
+      {flow && <FlowStrokes highlight={theme.colors.highlight} still={reduced} />}
     </View>
   );
 }
@@ -116,10 +116,39 @@ function DriftingLight({ id, light, still }: { id: string; light: Light; still: 
   );
 }
 
-/** The logo's flowing strokes along the bottom edge: sand, white, and a wide faint white band. */
-export function FlowStrokes({ highlight }: { highlight: string }) {
+/**
+ * The logo's flowing strokes along the bottom edge: sand, white, and a wide faint white band. They sit low
+ * (under the header's cards) and sway slowly sideways and up and down, on the native driver; still under
+ * reduced motion. The paths run past both edges, so the sway never shows their ends.
+ */
+export function FlowStrokes({ highlight, still = false }: { highlight: string; still?: boolean }) {
+  const t = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) {
+      t.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(t, { toValue: 1, duration: 7000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(t, { toValue: 0, duration: 7000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [still, t]);
   return (
-    <View style={styles.flow}>
+    <Animated.View
+      style={[
+        styles.flow,
+        {
+          transform: [
+            { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [-16, 16] }) },
+            { translateY: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 8, 0] }) },
+          ],
+        },
+      ]}
+    >
       <Svg width="100%" height="100%" viewBox="0 0 390 260" preserveAspectRatio="none">
         <Path d="M-10 230 C 90 200, 170 260, 260 215 S 370 180, 410 200" stroke="rgba(255,255,255,0.16)" strokeWidth={9} fill="none" strokeLinecap="round" />
         <Path d="M-30 120 C 50 60, 150 170, 250 100 S 380 40, 430 70" stroke="rgba(255,255,255,0.32)" strokeWidth={1.6} fill="none" strokeLinecap="round" />
@@ -132,12 +161,12 @@ export function FlowStrokes({ highlight }: { highlight: string }) {
           strokeLinecap="round"
         />
       </Svg>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   field: { overflow: 'hidden' },
   light: { position: 'absolute', aspectRatio: 1 },
-  flow: { position: 'absolute', start: 0, end: 0, bottom: 0, height: '38%' },
+  flow: { position: 'absolute', start: -20, end: -20, bottom: -34, height: '38%' },
 });
