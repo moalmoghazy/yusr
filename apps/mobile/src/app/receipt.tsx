@@ -117,6 +117,8 @@ export default function ReceiptScreen() {
         {t('receipt.note')}
       </Text>
 
+      {succeeded && <ContributeCard />}
+
       <Button
         title={t('case.transparency')}
         icon="receipt"
@@ -132,6 +134,28 @@ export default function ReceiptScreen() {
         />
       )}
     </ScrollView>
+  );
+}
+
+/** «ساهم معنا في يُسر» under a successful gift: optional, and a separate payment to the company. */
+function ContributeCard() {
+  const theme = useTheme();
+  const { t } = useI18n();
+  return (
+    <View style={[styles.contribute, { backgroundColor: theme.colors.muted, borderColor: theme.colors.border, borderRadius: theme.radius.card }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={[styles.contributeIcon, { backgroundColor: theme.colors.primary }]}>
+          <Icon name="heart" size={18} color={theme.colors.primaryForeground} strokeWidth={2.2} />
+        </View>
+        <Text variant="body" weight="bold" style={{ flex: 1 }}>
+          {t('contribute.cta.title')}
+        </Text>
+      </View>
+      <Text variant="label" weight="regular" muted>
+        {t('contribute.cta.body')}
+      </Text>
+      <Button title={t('contribute.cta.button')} icon="heart" onPress={() => router.push('/contribute')} />
+    </View>
   );
 }
 
@@ -155,5 +179,7 @@ function Line({ label, value, strong, children }: { label: string; value?: strin
 const styles = StyleSheet.create({
   badge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   card: { gap: 12, padding: 16, borderWidth: StyleSheet.hairlineWidth },
+  contribute: { gap: 10, padding: 16, borderWidth: StyleSheet.hairlineWidth },
+  contributeIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 },
 });

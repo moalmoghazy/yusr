@@ -503,7 +503,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({ label, icon, selected, onPress }: { label: string; icon?: IconName; selected: boolean; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -515,6 +515,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
         { borderColor: selected ? theme.colors.primary : theme.colors.borderStrong, backgroundColor: selected ? theme.colors.primary : theme.colors.card },
       ]}
     >
+      {icon && <Icon name={icon} size={16} color={selected ? theme.colors.primaryForeground : theme.colors.foreground} />}
       <Text variant="label" weight="bold" color={selected ? theme.colors.primaryForeground : undefined}>
         {label}
       </Text>
@@ -624,7 +625,17 @@ const styles = StyleSheet.create({
   },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minWidth: 72, height: 42, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  chip: {
+    minWidth: 72,
+    height: 42,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, paddingHorizontal: 14 },
   segment: { flexDirection: 'row', padding: 4, borderRadius: 12, gap: 4 },
   segmentItem: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

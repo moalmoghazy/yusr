@@ -1,5 +1,14 @@
 import {
   CASE_CATEGORIES,
+  CONTRIBUTION_AMOUNTS_MINOR,
+  CONTRIBUTION_CURRENCY,
+  CONTRIBUTION_MAX_MINOR,
+  CONTRIBUTION_METHODS,
+  CONTRIBUTION_MIN_MINOR,
+  parseAmountInput,
+  toMinor,
+  type Contribution,
+  type ContributionMethod,
   CATEGORY_META,
   CURRENCY_META,
   DEDICATION_MAX_LENGTH,
@@ -833,6 +842,8 @@ function DocumentRequestSheet({ slug, onClose }: { slug: string; onClose: () => 
 
 function SuccessScreen({ response, onDone }: { response: CreateDonationResponse; onDone: () => void }) {
   const { t, f } = useT();
+  const [contributing, setContributing] = useState(false);
+  if (contributing) return <ContributeScreen onDone={onDone} />;
   return (
     <div className="m-screen m-result">
       <span className="result-icon">
@@ -844,9 +855,139 @@ function SuccessScreen({ response, onDone }: { response: CreateDonationResponse;
         <span>{t('donate.receiptNumber')}</span>
         <strong className="mono">{response.receiptNumber}</strong>
       </div>
-      <Button block size="lg" onClick={onDone}>
+      <div className="m-contribute-cta">
+        <strong>
+          <Icon name="heart" size={17} /> {t('contribute.cta.title')}
+        </strong>
+        <span>{t('contribute.cta.body')}</span>
+        <Button block icon="heart" onClick={() => setContributing(true)}>
+          {t('contribute.cta.button')}
+        </Button>
+      </div>
+      <Button block size="lg" variant="ghost" onClick={onDone}>
         {t('proto.mobile.done')}
       </Button>
+    </div>
+  );
+}
+
+const CONTRIBUTION_POINTS: ReadonlyArray<['verify' | 'follow' | 'free', IconName]> = [
+  ['verify', 'shield-check'],
+  ['follow', 'clipboard-check'],
+  ['free', 'hand-heart'],
+];
+
+/**
+ * «ساهم معنا في يُسر» after a successful gift, as in the app: optional, no amount preselected, a separate
+ * payment to the company with its own YSC receipt (paid on the spot on demo data).
+ */
+function ContributeScreen({ onDone }: { onDone: () => void }) {
+  const { t, f } = useT();
+  const [preset, setPreset] = useState<number | null>(null);
+  const [other, setOther] = useState('');
+  const [method, setMethod] = useState<ContributionMethod>('card');
+  const [paying, setPaying] = useState(false);
+  const [done, setDone] = useState<Contribution | null>(null);
+  const otherMajor = other.trim() ? parseAmountInput(other) : null;
+  const amountMinor = preset ?? (otherMajor === null ? null : toMinor(otherMajor, CONTRIBUTION_CURRENCY));
+  const valid = amountMinor !== null && amountMinor >= CONTRIBUTION_MIN_MINOR && amountMinor <= CONTRIBUTION_MAX_MINOR;
+  const money = (minor: number) => f.money(minor, CONTRIBUTION_CURRENCY, { fractionDigits: 0 });
+
+  const pay = async () => {
+    if (!valid || amountMinor === null) return;
+    setPaying(true);
+    const created = await backend.client.createContribution({ amountMinor, method, locale: 'ar' });
+    setTimeout(() => {
+      setPaying(false);
+      setDone(created.contribution);
+    }, 1_200);
+  };
+
+  if (done)
+    return (
+      <div className="m-screen m-result">
+        <span className="result-icon">
+          <Icon name="heart" size={32} strokeWidth={2.2} />
+        </span>
+        <h1>{t('contribute.thanksTitle')}</h1>
+        <p>{t('contribute.thanksBody', { amount: money(done.amountMinor) })}</p>
+        <div className="m-receipt">
+          <span>{t('contribute.receiptNumber')}</span>
+          <strong className="mono">{done.receiptNumber}</strong>
+        </div>
+        <Button block size="lg" onClick={onDone}>
+          {t('contribute.done')}
+        </Button>
+      </div>
+    );
+
+  return (
+    <div className="m-screen m-contribute">
+      <section className="m-contribute-hero">
+        <ScriptMark className="m-contribute-logo" height={36} ink="var(--primary-foreground)" />
+        <small>{t('contribute.eyebrow')}</small>
+        <h1>{t('contribute.headline')}</h1>
+        <p>{t('contribute.lead')}</p>
+      </section>
+      <ul className="m-contribute-points">
+        {CONTRIBUTION_POINTS.map(([key, icon]) => (
+          <li key={key}>
+            <span>
+              <Icon name={icon} size={17} />
+            </span>
+            {t(`contribute.points.${key}`)}
+          </li>
+        ))}
+      </ul>
+      <span className="m-label">{t('contribute.amountLabel')}</span>
+      <div className="m-amounts">
+        {CONTRIBUTION_AMOUNTS_MINOR.map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={cx('m-amount', preset === value && 'is-selected')}
+            aria-pressed={preset === value}
+            onClick={() => {
+              setPreset(preset === value ? null : value);
+              setOther('');
+            }}
+          >
+            {f.number(value / 100)}
+          </button>
+        ))}
+      </div>
+      <label className="m-field">
+        <span className="m-label">{t('contribute.otherAmount')}</span>
+        <input
+          inputMode="decimal"
+          placeholder={t('contribute.otherPlaceholder')}
+          value={other}
+          onChange={(event) => {
+            setOther(event.target.value);
+            setPreset(null);
+          }}
+        />
+      </label>
+      <span className="m-label">{t('contribute.method')}</span>
+      <div className="m-contribute-methods">
+        {CONTRIBUTION_METHODS.map((option) => (
+          <button key={option} type="button" className={cx('m-chip', method === option && 'is-active')} onClick={() => setMethod(option)}>
+            <Icon name={METHOD_ICON[option]} size={15} /> {t(`payment.methods.${option}`)}
+          </button>
+        ))}
+      </div>
+      {amountMinor !== null && !valid && (
+        <p className="m-docs-error" role="alert">
+          {t('contribute.invalid', { min: money(CONTRIBUTION_MIN_MINOR), max: money(CONTRIBUTION_MAX_MINOR) })}
+        </p>
+      )}
+      <Button block size="lg" icon="heart" disabled={!valid || paying} onClick={() => void pay()}>
+        {paying ? t('contribute.processing') : valid && amountMinor !== null ? t('contribute.pay', { amount: money(amountMinor) }) : t('contribute.choose')}
+      </Button>
+      <Button block variant="ghost" disabled={paying} onClick={onDone}>
+        {t('contribute.notNow')}
+      </Button>
+      <p className="m-contribute-note">{t('contribute.disclaimer')}</p>
     </div>
   );
 }

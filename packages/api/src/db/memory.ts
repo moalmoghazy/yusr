@@ -17,6 +17,7 @@ import type {
   CasesRepo,
   Database,
   DonationsRepo,
+  ContributionsRepo,
   LedgerRepo,
   NotificationsRepo,
   OutboxRepo,
@@ -38,6 +39,7 @@ import type {
   CaseDocumentRow,
   CaseFollowupRow,
   ContributorMessageRow,
+  ContributionRow,
   CaseFundSummary,
   CaseRow,
   CaseTransitionRow,
@@ -103,6 +105,8 @@ interface State {
   tasks: Map<Id, VerificationTaskRow>;
   donations: Map<Id, DonationRow>;
   receiptCounters: Map<number, number>;
+  contributions: Map<Id, ContributionRow>;
+  contributionCounters: Map<number, number>;
   attempts: Map<Id, PaymentAttemptRow>;
   webhooks: Map<string, WebhookEventRow>;
   accounts: Map<string, AccountRow>;
@@ -155,6 +159,8 @@ function emptyState(): State {
     tasks: new Map(),
     donations: new Map(),
     receiptCounters: new Map(),
+    contributions: new Map(),
+    contributionCounters: new Map(),
     attempts: new Map(),
     webhooks: new Map(),
     accounts,
@@ -238,6 +244,7 @@ export class MemoryDatabase implements Database {
       partners: this.partnersRepo(),
       verification: this.verificationRepo(),
       donations: this.donationsRepo(),
+      contributions: this.contributionsRepo(),
       webhooks: this.webhooksRepo(),
       ledger: this.ledgerRepo(),
       payouts: this.payoutsRepo(),
@@ -671,6 +678,45 @@ export class MemoryDatabase implements Database {
         const current = s().attempts.get(id);
         if (current) assertUniqueAttempt({ ...current, ...patch });
         patchRow(s().attempts, id, patch, 'payment attempt');
+      },
+    };
+  }
+
+  private contributionsRepo(): ContributionsRepo {
+    const s = () => this.state;
+    const all = () => [...s().contributions.values()];
+    const find = (match: (row: ContributionRow) => boolean) => {
+      const row = all().find(match);
+      return row ? clone(row) : null;
+    };
+    return {
+      byId: async (id) => find((row) => row.id === id),
+      byReceipt: async (receiptNo) => find((row) => row.receiptNo === receiptNo),
+      byOrderRef: async (provider, providerOrderRef) => find((row) => row.provider === provider && row.providerOrderRef === providerOrderRef),
+      byIdempotencyKey: async (key) => find((row) => row.idempotencyKey === key),
+      insert: async (row) => {
+        if (all().some((item) => item.idempotencyKey === row.idempotencyKey)) throw new DomainError('IDEMPOTENCY_CONFLICT', 'duplicate idempotency key');
+        if (all().some((item) => item.receiptNo === row.receiptNo)) throw new DomainError('VALIDATION_FAILED', 'duplicate receipt number');
+        // 0021 checks: EGP only, 10–50,000 EGP, card or wallet.
+        if (row.currency !== 'EGP' || row.amountMinor < 1000 || row.amountMinor > 5_000_000 || !['card', 'vodafone_cash'].includes(row.method)) {
+          throw new DomainError('VALIDATION_FAILED', 'contribution out of range');
+        }
+        s().contributions.set(row.id, clone(row));
+      },
+      update: async (id, patch) => {
+        const next = patchRow(s().contributions, id, { ...patch, updatedAt: this.clock() }, 'contribution');
+        if (next.status === 'succeeded' && !next.succeededAt) throw new DomainError('VALIDATION_FAILED', 'succeeded contributions need a date');
+      },
+      nextReceiptSequence: async (year) => {
+        const next = (s().contributionCounters.get(year) ?? 0) + 1;
+        s().contributionCounters.set(year, next);
+        return next;
+      },
+      totals: async (since) => {
+        const paid = all().filter((row) => row.status === 'succeeded');
+        const recent = paid.filter((row) => row.succeededAt && row.succeededAt >= since);
+        const sum = (rows: ContributionRow[]) => rows.reduce((total, row) => total + row.amountMinor, 0);
+        return { count: paid.length, amountMinor: sum(paid), recentCount: recent.length, recentAmountMinor: sum(recent) };
       },
     };
   }

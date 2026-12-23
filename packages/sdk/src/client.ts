@@ -3,6 +3,7 @@ import type {
   DocumentRequestInput,
   EditCaseInput,
   PartnerApplicationInput,
+  CreateContributionInput,
   PartnerLogoInput,
   PartnerProfileInput,
   PartnerShowcaseInput,
@@ -64,6 +65,9 @@ import type {
   UploadTicket,
   VerificationTask,
   VolunteerRow,
+  Contribution,
+  ContributionSummary,
+  CreateContributionResponse,
 } from '@yusr/core';
 
 /** Public + donor API used by the web and mobile apps. */
@@ -78,6 +82,9 @@ export interface YusrClient {
   successStories(limit?: number): Promise<SuccessStory[]>;
   createDonation(request: CreateDonationRequest, options?: { idempotencyKey?: string }): Promise<CreateDonationResponse>;
   getDonation(id: string, receiptToken?: string): Promise<DonationReceipt>;
+  /** «ساهم معنا في يُسر»: an optional contribution to the company, separate from any donation. */
+  createContribution(request: CreateContributionInput, options?: { idempotencyKey?: string }): Promise<CreateContributionResponse>;
+  getContribution(id: string, token?: string): Promise<Contribution>;
   myDonations(): Promise<DonationReceipt[]>;
   myNotifications(): Promise<DonorNotification[]>;
   /**
@@ -123,6 +130,8 @@ export interface AdminClient {
   updateChecklist(taskId: string, item: ChecklistItem, checked: boolean): Promise<VerificationTask>;
   completeVerification(taskId: string, recommendedMinor: number, notes?: string): Promise<AdminCase>;
   ledger(query?: LedgerQuery): Promise<LedgerLine[]>;
+  /** «ساهم معنا في يُسر»: paid contributions, totals only. */
+  contributionSummary(): Promise<ContributionSummary>;
   donations(filter?: { status?: AdminDonation['status'] }): Promise<AdminDonation[]>;
   /** InstaPay / bank transfer reconciliation: the amount must match what the donor was asked to send. */
   confirmTransfer(donationId: string, bankReference: string, receivedMinor: number): Promise<AdminDonation>;

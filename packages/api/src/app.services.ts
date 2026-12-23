@@ -26,6 +26,7 @@ import type { Database } from './db/ports';
 import { seedDemo } from './db/seed';
 import { DocumentsService } from './documents/documents.service';
 import { DevStorage, type ObjectStorage } from './documents/storage';
+import { ContributionsService } from './contributions/contributions.service';
 import { DEFAULT_CHECKOUT_WINDOWS, DonationsService } from './donations/donations.service';
 import { PayoutsService } from './finance/payouts.service';
 import { PartnersService } from './partners/partners.service';
@@ -77,6 +78,8 @@ export interface Services {
   documentRequests: DocumentRequestsService;
   verification: VerificationService;
   donations: DonationsService;
+  /** «ساهم معنا في يُسر»: optional contributions to the company, apart from donations. */
+  contributions: ContributionsService;
   payouts: PayoutsService;
   refunds: RefundsService;
   documents: DocumentsService;
@@ -207,9 +210,24 @@ export async function createServices(config: AppConfig, options: { clock?: Clock
   const documentRequests = new DocumentRequestsService({ db, clock, ids });
   const verification = new VerificationService({ db, cases, clock, ids });
   const webHost = new URL(config.urls.web).host;
+  const contributions = new ContributionsService({
+    db,
+    gateways,
+    clock,
+    ids,
+    config: {
+      publicApiUrl: config.urls.api,
+      allowedReturnHosts: [webHost, new URL(config.urls.admin).host],
+      defaultReturnUrl: `${config.urls.web.replace(/\/$/, '')}/ar`,
+      appScheme: 'yusr',
+      receiptSecret: config.crypto.receiptSecret,
+      checkoutWindowMs: DEFAULT_CHECKOUT_WINDOWS.hosted,
+    },
+  });
   const donations = new DonationsService({
     db,
     gateways,
+    contributions,
     fx,
     clock,
     ids,
@@ -266,6 +284,7 @@ export async function createServices(config: AppConfig, options: { clock?: Clock
     documentRequests,
     verification,
     donations,
+    contributions,
     payouts,
     refunds,
     documents,

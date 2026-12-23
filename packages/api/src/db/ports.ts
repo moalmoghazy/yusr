@@ -12,6 +12,7 @@ import type {
   CaseDocumentRow,
   CaseFollowupRow,
   ContributorMessageRow,
+  ContributionRow,
   OversightReviewRow,
   CaseFundSummary,
   CaseRow,
@@ -174,6 +175,20 @@ export interface DonationsRepo {
   updateAttempt(id: Id, patch: Partial<Omit<PaymentAttemptRow, 'id'>>): Promise<void>;
 }
 
+/** «ساهم معنا في يُسر» (0021): contributions to the company, apart from donations. */
+export interface ContributionsRepo {
+  byId(id: Id, lock?: LockMode): Promise<ContributionRow | null>;
+  byReceipt(receiptNo: string, lock?: LockMode): Promise<ContributionRow | null>;
+  byOrderRef(provider: PaymentProvider, providerOrderRef: string, lock?: LockMode): Promise<ContributionRow | null>;
+  byIdempotencyKey(key: string): Promise<ContributionRow | null>;
+  insert(row: ContributionRow): Promise<void>;
+  update(id: Id, patch: Partial<Omit<ContributionRow, 'id'>>): Promise<void>;
+  /** Next number of the yearly YSC-… series, incremented inside the caller's transaction. */
+  nextReceiptSequence(year: number): Promise<number>;
+  /** Paid contributions: how many and how much, overall and since a date. */
+  totals(since: Date): Promise<{ count: number; amountMinor: number; recentCount: number; recentAmountMinor: number }>;
+}
+
 export interface WebhooksRepo {
   /** Records a verified event; returns false when this (provider, eventId) was seen before. */
   record(row: WebhookEventRow): Promise<boolean>;
@@ -259,6 +274,7 @@ export interface Tx {
   partners: PartnersRepo;
   verification: VerificationRepo;
   donations: DonationsRepo;
+  contributions: ContributionsRepo;
   webhooks: WebhooksRepo;
   ledger: LedgerRepo;
   payouts: PayoutsRepo;

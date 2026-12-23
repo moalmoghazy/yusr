@@ -44,6 +44,7 @@ import { primaryRole, requirePermission, type CallContext, type RequestActor } f
 import type { Clock } from '../common/clock';
 import { canonicalJson, hmacHex, safeEqual, sha256Hex } from '../common/crypto';
 import type { IdGenerator } from '../common/ids';
+import type { ContributionsService } from '../contributions/contributions.service';
 import type { Database, Tx } from '../db/ports';
 import type { CaseRow, DonationRow, GuestContact } from '../db/rows';
 import type { FxProvider } from '../payments/fx';
@@ -75,6 +76,8 @@ export const DEFAULT_CHECKOUT_WINDOWS: Readonly<Record<CheckoutFlow, number>> = 
 };
 
 export interface DonationsDeps {
+  /** Contributions to the company share the gateways' webhooks; their events are handed over. */
+  contributions?: Pick<ContributionsService, 'owns' | 'apply'>;
   db: Database;
   gateways: GatewayRegistry;
   fx: FxProvider;
@@ -85,6 +88,7 @@ export interface DonationsDeps {
 
 export type WebhookResult =
   | { status: 'processed'; donationId: string; donationStatus: DonationStatus; caseFunded: boolean }
+  | { status: 'processed_contribution' }
   | { status: 'duplicate' }
   | { status: 'ignored'; reason: 'unknown_reference' | 'provider_mismatch' | 'already_final' };
 
@@ -362,6 +366,15 @@ export class DonationsService {
       if (!fresh) return { status: 'duplicate' } as const;
 
       const donation = await this.donationFor(tx, provider, event);
+      // «ساهم معنا في يُسر»: contributions share the gateways' webhook URL but nothing else.
+      const contribution = donation || !this.deps.contributions ? null : await this.deps.contributions.owns(tx, provider, event);
+      if (contribution && this.deps.contributions) {
+        const outcome = await this.deps.contributions.apply(tx, provider, contribution, event);
+        await tx.webhooks.finish(provider, event.eventId, outcome.status === 'ignored' ? outcome.reason : null, now);
+        return outcome.status === 'processed'
+          ? ({ status: 'processed_contribution' } as const)
+          : ({ status: 'ignored', reason: outcome.reason === 'amount_mismatch' ? 'already_final' : outcome.reason } as const);
+      }
       if (!donation) {
         await tx.webhooks.finish(provider, event.eventId, 'unknown reference', now);
         return { status: 'ignored', reason: 'unknown_reference' } as const;

@@ -1,6 +1,6 @@
 /** Probes, payment webhooks, and the development stand-ins (payment simulator, local object storage, demo outbox). */
 import { createHash } from 'node:crypto';
-import { DomainError, PAYMENT_PROVIDERS, fromMinor, type Currency, type PaymentProvider } from '@yusr/core';
+import { DomainError, PAYMENT_PROVIDERS, fromMinor, isContributionReference, type Currency, type PaymentProvider } from '@yusr/core';
 import { sentMessagesQuerySchema } from '@yusr/core/schemas';
 import { z } from 'zod';
 import type { Services } from '../../app.services';
@@ -124,13 +124,32 @@ ${
 </main></body></html>`;
 }
 
+/** What the simulated checkout charges for: a donation (YSR-…) or a contribution to Yusr (YSC-…). */
 async function checkoutContext(services: Services, reference: string, query: z.infer<typeof checkoutQuery>) {
   const simulator = services.simulators.get(query.provider);
   if (!simulator || !simulator.verifyLink(reference, query.return, query.sig)) throw new DomainError('FORBIDDEN', 'This checkout link is not valid');
+  if (isContributionReference(reference)) {
+    const contribution = await services.db.read.contributions.byReceipt(reference);
+    if (!contribution) throw new DomainError('NOT_FOUND', 'Contribution not found');
+    return {
+      simulator,
+      payment: { locale: contribution.locale, amountMinor: contribution.amountMinor, currency: contribution.currency, open: contribution.status === 'pending' },
+      title: contribution.locale === 'ar' ? 'مساهمة في تشغيل يُسر' : 'A contribution to running Yusr',
+    };
+  }
   const donation = await services.db.read.donations.byReceipt(reference);
   if (!donation) throw new DomainError('NOT_FOUND', 'Donation not found');
   const item = await services.db.read.cases.byId(donation.caseId);
-  return { simulator, donation, caseTitle: item?.title[donation.locale] ?? '' };
+  return {
+    simulator,
+    payment: {
+      locale: donation.locale,
+      amountMinor: donation.chargedMinor,
+      currency: donation.currency,
+      open: ['pending', 'requires_action'].includes(donation.status),
+    },
+    title: item?.title[donation.locale] ?? '',
+  };
 }
 
 const money = (amountMinor: number, currency: Currency, locale: 'ar' | 'en') =>
@@ -155,18 +174,17 @@ export const devEndpoints = [
     enabled: simulated,
     handle: async ({ services, params, query, request }) => {
       const reference = params['reference']!;
-      const { donation, caseTitle } = await checkoutContext(services, reference, query);
-      const open = ['pending', 'requires_action'].includes(donation.status);
+      const { payment, title } = await checkoutContext(services, reference, query);
       const self = `${request.path}?${new URLSearchParams(query)}`;
       return reply.html(
         checkoutPage({
-          locale: donation.locale,
+          locale: payment.locale,
           provider: query.provider,
-          amount: money(donation.chargedMinor, donation.currency, donation.locale),
-          caseTitle,
+          amount: money(payment.amountMinor, payment.currency, payment.locale),
+          caseTitle: title,
           receipt: reference,
-          action: open ? self : query.return,
-          done: !open,
+          action: payment.open ? self : query.return,
+          done: !payment.open,
         }),
         pageSecurity(query.return),
       );
@@ -186,9 +204,9 @@ export const devEndpoints = [
     enabled: simulated,
     handle: async ({ services, params, query, body }) => {
       const reference = params['reference']!;
-      const { simulator, donation } = await checkoutContext(services, reference, query);
-      if (['pending', 'requires_action'].includes(donation.status)) {
-        const event = simulator.completion({ reference, amountMinor: donation.chargedMinor, currency: donation.currency, outcome: body.outcome });
+      const { simulator, payment } = await checkoutContext(services, reference, query);
+      if (payment.open) {
+        const event = simulator.completion({ reference, amountMinor: payment.amountMinor, currency: payment.currency, outcome: body.outcome });
         await services.donations.handleWebhook(simulator.provider, { ...event, query: {} });
       }
       return reply.redirect(query.return, 303);

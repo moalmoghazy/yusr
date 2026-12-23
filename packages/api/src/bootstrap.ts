@@ -32,7 +32,16 @@ export async function createApp(): Promise<NestExpressApplication> {
   );
   app.enableCors({
     origin: config.corsOrigins,
-    allowedHeaders: ['authorization', 'content-type', 'idempotency-key', 'x-receipt-token', 'x-request-id', 'x-yusr-channel', 'accept-language'],
+    allowedHeaders: [
+      'authorization',
+      'content-type',
+      'idempotency-key',
+      'x-receipt-token',
+      'x-contribution-token',
+      'x-request-id',
+      'x-yusr-channel',
+      'accept-language',
+    ],
     exposedHeaders: ['x-request-id', 'retry-after'],
     maxAge: 600,
   });

@@ -5,6 +5,8 @@
  */
 import type {
   CaseCategory,
+  ContributionMethod,
+  ContributionStatus,
   CaseStatus,
   CheckoutAction,
   Currency,
@@ -325,6 +327,29 @@ export interface GuestContact {
   name: string | null;
   email: string | null;
   phone: string | null;
+}
+
+/** «ساهم معنا في يُسر» (0021): a payment to the company, apart from every donation. */
+export interface ContributionRow {
+  id: Id;
+  userId: Id | null;
+  idempotencyKey: string;
+  requestHash: string;
+  receiptNo: string;
+  currency: Currency;
+  amountMinor: number;
+  method: ContributionMethod;
+  provider: PaymentProvider;
+  providerRef: string | null;
+  providerOrderRef: string | null;
+  feeMinor: number | null;
+  status: ContributionStatus;
+  locale: Locale;
+  channel: 'web' | 'mobile' | 'admin';
+  expiresAt: Date;
+  succeededAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface DonationRow {

@@ -21,7 +21,12 @@ export default async function FinancePage() {
   if (!staff.permissions.has('finance:read')) return <NoAccess message={t('admin.noAccess')} />;
 
   const api = await adminApi();
-  const [awaiting, payouts, ledger] = await Promise.all([api.donations({ status: 'awaiting_transfer' }), api.payouts(), api.ledger({ limit: 40 })]);
+  const [awaiting, payouts, ledger, contributions] = await Promise.all([
+    api.donations({ status: 'awaiting_transfer' }),
+    api.payouts(),
+    api.ledger({ limit: 40 }),
+    api.contributionSummary(),
+  ]);
   const canReconcile = staff.permissions.has('finance:reconcile');
   const canApprove = staff.permissions.has('finance:approve');
   const canPay = staff.permissions.has('finance:payouts');
@@ -70,6 +75,23 @@ export default async function FinancePage() {
             ))}
           </ul>
         )}
+      </Panel>
+
+      <Panel title={t('admin.finance.contributions.title')} icon="coins" note={t('admin.finance.contributions.note')}>
+        <dl className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
+          {(
+            [
+              ['total', contributions.amountMinor, contributions.count],
+              ['last30', contributions.last30Days.amountMinor, contributions.last30Days.count],
+            ] as const
+          ).map(([key, amountMinor, count]) => (
+            <div key={key} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">{t(`admin.finance.contributions.${key}`)}</dt>
+              <dd className="text-xl font-bold tabular-nums">{f.money(amountMinor, contributions.currency)}</dd>
+              <dd className="text-xs text-muted-foreground">{t('admin.finance.contributions.count', { count: f.number(count) })}</dd>
+            </div>
+          ))}
+        </dl>
       </Panel>
 
       <Panel title={t('admin.finance.payouts')} icon="send" count={openPayouts} countLabel={f.number(openPayouts)} note={t('admin.finance.makerChecker')}>

@@ -105,6 +105,7 @@ function Navigator() {
         <Stack.Screen name="sign-in" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="case/[slug]" options={{ title: '' }} />
         <Stack.Screen name="receipt" options={{ title: t('receipt.title'), presentation: 'modal' }} />
+        <Stack.Screen name="contribute" options={{ title: t('contribute.title'), presentation: 'modal' }} />
       </Stack>
     </NavigationTheme>
   );

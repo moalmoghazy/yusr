@@ -1,6 +1,7 @@
 /** Donor-facing API: the catalog, giving (guest checkout included), receipts and case submission. */
 import {
   caseFiltersSchema,
+  createContributionSchema,
   createDonationSchema,
   liveQuerySchema,
   presignUploadSchema,
@@ -179,6 +180,39 @@ export const publicEndpoints = [
     headers: [{ name: 'X-Receipt-Token', required: false, description: 'From the create response or the receipt email; lets a guest open the receipt.' }],
     returns: 'DonationReceipt',
     handle: ({ services, ctx, params, request }) => services.donations.receipt(params['id']!, { actor: ctx.actor, token: header(request, 'x-receipt-token') }),
+  }),
+
+  endpoint({
+    id: 'contributions.create',
+    method: 'POST',
+    path: '/contributions',
+    version: '1',
+    access: 'public',
+    tag: 'Contributions',
+    summary: '«ساهم معنا في يُسر»: an optional contribution to the company (EGP), separate from any donation',
+    description:
+      'Paid to the company’s own merchant account with its own receipt series (YSC-…); it is not a donation, not zakat and never ' +
+      'touches a case. Idempotent like donations. The token in the response lets the payer read the status without an account.',
+    body: createContributionSchema,
+    status: 201,
+    headers: [{ name: 'Idempotency-Key', required: true, description: '16–128 URL-safe characters, one per contribution attempt (a UUID works).' }],
+    returns: 'CreateContributionResponse',
+    rateLimit: { name: 'contributions:create', limit: 20, windowSeconds: 600, by: 'ip' },
+    handle: ({ services, ctx, body, request }) => services.contributions.create(body, { ...ctx, idempotencyKey: header(request, 'idempotency-key') ?? '' }),
+  }),
+
+  endpoint({
+    id: 'contributions.get',
+    method: 'GET',
+    path: '/contributions/:id',
+    version: '1',
+    access: 'public',
+    tag: 'Contributions',
+    summary: 'A contribution’s status, for its signed-in payer or anyone holding its token',
+    headers: [{ name: 'X-Contribution-Token', required: false, description: 'From the create response.' }],
+    returns: 'Contribution',
+    handle: ({ services, ctx, params, request }) =>
+      services.contributions.get(params['id']!, { actorId: ctx.actor?.id ?? null, token: header(request, 'x-contribution-token') ?? null }),
   }),
 
   endpoint({

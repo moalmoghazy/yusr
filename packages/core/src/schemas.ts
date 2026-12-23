@@ -9,6 +9,7 @@ import { DEDICATION_MAX_LENGTH } from './donation';
 import { DOCUMENT_REQUEST_STATUSES } from './document-requests';
 import { FOLLOWUP_KINDS, FOLLOWUP_OUTCOMES } from './followups';
 import { CONTRIBUTOR_MESSAGE_KINDS, CONTRIBUTOR_MESSAGE_MAX_LENGTH } from './contributor-messages';
+import { CONTRIBUTION_MAX_MINOR, CONTRIBUTION_METHODS, CONTRIBUTION_MIN_MINOR } from './contributions';
 import { OVERSIGHT_AREAS, OVERSIGHT_VERDICTS } from './oversight';
 import {
   isValidIban,
@@ -82,6 +83,15 @@ export const createDonationSchema = donationFields.superRefine((input, context) 
   }
 });
 export type CreateDonationInput = z.infer<typeof createDonationSchema>;
+
+/** «ساهم معنا في يُسر»: an optional contribution to the company, in EGP, separate from any donation. */
+export const createContributionSchema = z.object({
+  amountMinor: z.number().int().min(CONTRIBUTION_MIN_MINOR).max(CONTRIBUTION_MAX_MINOR),
+  method: z.enum(CONTRIBUTION_METHODS),
+  locale: localeSchema.default('ar'),
+  returnUrl: z.url().nullish(),
+});
+export type CreateContributionInput = z.infer<typeof createContributionSchema>;
 
 export const caseFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),

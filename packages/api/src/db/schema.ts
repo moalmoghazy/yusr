@@ -16,6 +16,8 @@ import {
   ROLES,
   type CheckoutAction,
   type ContributorMessageKind,
+  type ContributionMethod,
+  type ContributionStatus,
   type FollowupKind,
   type FollowupOutcome,
   type Localized,
@@ -532,6 +534,38 @@ export const donations = pgTable(
   (t) => [index('donations_case_idx').on(t.caseId, t.status, t.succeededAt), index('donations_donor_idx').on(t.donorId, t.createdAt)],
 );
 
+/** «ساهم معنا في يُسر» (0021): contributions to the company, never a donation. */
+export const contributions = pgTable(
+  'contributions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').references(() => users.id),
+    idempotencyKey: text('idempotency_key').notNull().unique(),
+    requestHash: text('request_hash').notNull(),
+    receiptNo: text('receipt_no').notNull().unique(),
+    currency: currency('currency').notNull(),
+    amountMinor: money('amount_minor').notNull(),
+    method: paymentMethod('method').$type<ContributionMethod>().notNull(),
+    provider: paymentProvider('provider').notNull(),
+    providerRef: text('provider_ref'),
+    providerOrderRef: text('provider_order_ref'),
+    feeMinor: money('fee_minor'),
+    status: text('status').$type<ContributionStatus>().notNull().default('pending'),
+    locale: text('locale').$type<'ar' | 'en'>().notNull().default('ar'),
+    channel: text('channel').$type<'web' | 'mobile' | 'admin'>().notNull().default('mobile'),
+    expiresAt: at('expires_at').notNull(),
+    succeededAt: at('succeeded_at'),
+    createdAt: created(),
+    updatedAt: at('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('contributions_status_idx').on(t.status, t.succeededAt), index('contributions_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const contributionCounters = pgTable('contribution_counters', {
+  year: smallint('year').primaryKey(),
+  lastValue: integer('last_value').notNull().default(0),
+});
+
 export const receiptCounters = pgTable('receipt_counters', {
   year: smallint('year').primaryKey(),
   lastValue: integer('last_value').notNull().default(0),
@@ -719,6 +753,8 @@ export const schema = {
   disbursementLines,
   donations,
   receiptCounters,
+  contributions,
+  contributionCounters,
   paymentAttempts,
   webhookEvents,
   payouts,

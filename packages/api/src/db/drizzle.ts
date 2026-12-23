@@ -516,6 +516,60 @@ function createTx(x: Executor): Tx & { raw: Executor } {
       },
     },
 
+    // ------------------------------------------------------------------ contributions (0021)
+    contributions: {
+      byId: async (id, lock) => first(await locked(x.select().from(t.contributions).where(eq(t.contributions.id, id)).limit(1).$dynamic(), lock)),
+      byReceipt: async (receiptNo, lock) =>
+        first(await locked(x.select().from(t.contributions).where(eq(t.contributions.receiptNo, receiptNo)).limit(1).$dynamic(), lock)),
+      byOrderRef: async (provider, providerOrderRef, lock) =>
+        first(
+          await locked(
+            x
+              .select()
+              .from(t.contributions)
+              .where(and(eq(t.contributions.provider, provider), eq(t.contributions.providerOrderRef, providerOrderRef)))
+              .limit(1)
+              .$dynamic(),
+            lock,
+          ),
+        ),
+      byIdempotencyKey: async (key) => first(await x.select().from(t.contributions).where(eq(t.contributions.idempotencyKey, key)).limit(1)),
+      insert: async (row) => {
+        await x.insert(t.contributions).values(row);
+      },
+      update: async (id, patch) => {
+        await x
+          .update(t.contributions)
+          .set({ ...patch, updatedAt: new Date() })
+          .where(eq(t.contributions.id, id));
+      },
+      nextReceiptSequence: async (year) => {
+        const [row] = await x
+          .insert(t.contributionCounters)
+          .values({ year, lastValue: 1 })
+          .onConflictDoUpdate({ target: t.contributionCounters.year, set: { lastValue: sql`${t.contributionCounters.lastValue} + 1` } })
+          .returning({ value: t.contributionCounters.lastValue });
+        return row!.value;
+      },
+      totals: async (since) => {
+        const [row] = await x
+          .select({
+            count: sql<number>`count(*)::int`,
+            amountMinor: sql<number>`coalesce(sum(${t.contributions.amountMinor}), 0)::bigint`,
+            recentCount: sql<number>`count(*) filter (where ${t.contributions.succeededAt} >= ${since})::int`,
+            recentAmountMinor: sql<number>`coalesce(sum(${t.contributions.amountMinor}) filter (where ${t.contributions.succeededAt} >= ${since}), 0)::bigint`,
+          })
+          .from(t.contributions)
+          .where(eq(t.contributions.status, 'succeeded'));
+        return {
+          count: Number(row?.count ?? 0),
+          amountMinor: Number(row?.amountMinor ?? 0),
+          recentCount: Number(row?.recentCount ?? 0),
+          recentAmountMinor: Number(row?.recentAmountMinor ?? 0),
+        };
+      },
+    },
+
     webhooks: {
       record: async (row) => {
         const inserted = await x

@@ -302,6 +302,38 @@ describe('operations', () => {
     await isApiError(adminFor(youssef).confirmTransfer(pending.id, 'CIB-7781203', pending.chargedMinor), 'FORBIDDEN', 403);
   });
 
+  it('takes «ساهم معنا في يُسر» as its own payment, apart from donations and the ledger', async () => {
+    const finance = adminFor(heba);
+    const before = await finance.contributionSummary();
+    const ledgerBefore = (await finance.ledger({ limit: 500 })).length;
+    const guest = clientFor();
+    const request = { amountMinor: 50_00, method: 'card' as const, locale: 'ar' as const, returnUrl: 'yusr://contribute' };
+    const created = await guest.createContribution(request, { idempotencyKey: 'e2e-contribution-000001' });
+    assert.match(created.contribution.receiptNumber, /^YSC-\d{4}-\d{6}$/);
+    assert.equal(created.contribution.status, 'pending');
+    assert.ok(created.action.type === 'redirect' && created.action.url.includes(`/v1/dev/checkout/${created.contribution.receiptNumber}?`));
+    const replay = await guest.createContribution(request, { idempotencyKey: 'e2e-contribution-000001' });
+    assert.equal(replay.contribution.id, created.contribution.id, 'same key and body → same contribution');
+    await isApiError(guest.createContribution({ ...request, amountMinor: 5_00 }, { idempotencyKey: 'e2e-contribution-000002' }), 'VALIDATION_FAILED', 422);
+
+    const { page, location } = await payCheckout(created.action.type === 'redirect' ? created.action.url : '');
+    assert.ok(page.text.includes('مساهمة في تشغيل يُسر'));
+    assert.ok(location.startsWith(`yusr://contribute?contribution=${created.contribution.id}&token=`));
+
+    const paid = await guest.getContribution(created.contribution.id, created.token);
+    assert.equal(paid.status, 'succeeded');
+    await isApiError(guest.getContribution(created.contribution.id), 'NOT_FOUND', 404);
+    const after = await finance.contributionSummary();
+    assert.equal(after.count, before.count + 1);
+    assert.equal(after.amountMinor, before.amountMinor + 50_00);
+    assert.equal((await finance.ledger({ limit: 500 })).length, ledgerBefore, 'a contribution never touches the donations ledger');
+    await isApiError(
+      clientFor(heba).createContribution({ ...request, method: 'card' }, { idempotencyKey: 'e2e-contribution-000001' }),
+      'IDEMPOTENCY_CONFLICT',
+      409,
+    );
+  });
+
   it('lets a moderator write a case’s share line, shows it publicly, and clears it back to the composed one', async () => {
     const [item] = await adminFor(youssef).cases({ status: 'published' });
     assert.ok(item, 'the demo data has a published case');

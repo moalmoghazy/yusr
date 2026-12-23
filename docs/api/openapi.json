@@ -24,6 +24,9 @@
       "name": "Donations"
     },
     {
+      "name": "Contributions"
+    },
+    {
       "name": "Submissions"
     },
     {
@@ -1360,6 +1363,159 @@
         }
       }
     },
+    "/v1/contributions": {
+      "post": {
+        "operationId": "contributions.create",
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "«ساهم معنا في يُسر»: an optional contribution to the company (EGP), separate from any donation",
+        "description": "Paid to the company’s own merchant account with its own receipt series (YSC-…); it is not a donation, not zakat and never touches a case. Idempotent like donations. The token in the response lets the payer read the status without an account.\n\nOpen to guests; a Bearer token is read when sent.\n\nRate limit: 20 per 600s per IP.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "16–128 URL-safe characters, one per contribution attempt (a UUID works).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 5000000
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "vodafone_cash"
+                    ]
+                  },
+                  "locale": {
+                    "default": "ar",
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en"
+                    ]
+                  },
+                  "returnUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "CreateContributionResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "CreateContributionResponse (see @yusr/core)"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/contributions/{id}": {
+      "get": {
+        "operationId": "contributions.get",
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "A contribution’s status, for its signed-in payer or anyone holding its token",
+        "description": "Open to guests; a Bearer token is read when sent.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Contribution-Token",
+            "in": "header",
+            "required": false,
+            "description": "From the create response.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Contribution (see @yusr/core)"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/uploads": {
       "post": {
         "operationId": "uploads.create",
@@ -1539,6 +1695,40 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "bankAccount": {
+                    "type": "object",
+                    "properties": {
+                      "bankName": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80
+                      },
+                      "accountHolder": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 120
+                      },
+                      "iban": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bankName",
+                      "accountHolder",
+                      "iban"
+                    ]
+                  },
+                  "fundraisingPermit": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -1546,7 +1736,8 @@
                   "registrationNumber",
                   "region",
                   "contactName",
-                  "contactPhone"
+                  "contactPhone",
+                  "bankAccount"
                 ]
               }
             }
@@ -4367,6 +4558,45 @@
         }
       }
     },
+    "/v1/admin/contributions/summary": {
+      "get": {
+        "operationId": "admin.contributions.summary",
+        "tags": [
+          "Operations · Finance"
+        ],
+        "summary": "«ساهم معنا في يُسر»: paid contributions to the company, totals only (never who gave)",
+        "description": "Requires a staff session with two-factor authentication.\n\nPermission: `finance:read`.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "x-permission": "finance:read",
+        "responses": {
+          "200": {
+            "description": "ContributionSummary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "ContributionSummary (see @yusr/core)"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/donations": {
       "get": {
         "operationId": "admin.donations.list",
@@ -5365,6 +5595,36 @@
                   "contactPhone": {
                     "type": "string",
                     "pattern": "^\\+[1-9]\\d{7,14}$"
+                  },
+                  "bankAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bankName": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 80
+                          },
+                          "accountHolder": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 120
+                          },
+                          "iban": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bankName",
+                          "accountHolder",
+                          "iban"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -5461,6 +5721,36 @@
                   "contactPhone": {
                     "type": "string",
                     "pattern": "^\\+[1-9]\\d{7,14}$"
+                  },
+                  "bankAccount": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bankName": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 80
+                          },
+                          "accountHolder": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 120
+                          },
+                          "iban": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bankName",
+                          "accountHolder",
+                          "iban"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }

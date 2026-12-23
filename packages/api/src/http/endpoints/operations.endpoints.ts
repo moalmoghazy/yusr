@@ -269,6 +269,18 @@ export const financeOperations = [
     handle: ({ services, ctx, query }) => services.admin.ledger(query, ctx),
   }),
   endpoint({
+    id: 'admin.contributions.summary',
+    method: 'GET',
+    path: '/admin/contributions/summary',
+    version: '1',
+    access: 'staff',
+    tag: FINANCE,
+    summary: '«ساهم معنا في يُسر»: paid contributions to the company, totals only (never who gave)',
+    permission: 'finance:read',
+    returns: 'ContributionSummary',
+    handle: ({ services, ctx }) => services.contributions.summary(ctx),
+  }),
+  endpoint({
     id: 'admin.donations.list',
     method: 'GET',
     path: '/admin/donations',

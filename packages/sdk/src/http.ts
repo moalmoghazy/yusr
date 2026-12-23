@@ -105,6 +105,8 @@ export function createHttpClient(options: HttpClientOptions): YusrClient {
     successStories: (limit = 8) => request('GET', `/stories?limit=${limit}`),
     createDonation: (body, opts) => request('POST', '/donations', body, { 'Idempotency-Key': opts?.idempotencyKey ?? newIdempotencyKey() }),
     getDonation: (id, receiptToken) => request('GET', `/donations/${seg(id)}`, undefined, receiptToken ? { 'X-Receipt-Token': receiptToken } : {}),
+    createContribution: (body, opts) => request('POST', '/contributions', body, { 'Idempotency-Key': opts?.idempotencyKey ?? newIdempotencyKey() }),
+    getContribution: (id, token) => request('GET', `/contributions/${seg(id)}`, undefined, token ? { 'X-Contribution-Token': token } : {}),
     myDonations: () => request('GET', '/me/donations'),
     myNotifications: () => request('GET', '/me/notifications'),
     presignUpload: (body) => request('POST', '/uploads', body),
@@ -141,6 +143,7 @@ export function createHttpAdminClient(options: HttpClientOptions): AdminClient {
     updateChecklist: (taskId, item, checked) => request('PATCH', `/admin/verification-tasks/${seg(taskId)}/checklist`, { item, checked }),
     completeVerification: (taskId, recommendedMinor, notes) => post(`/admin/verification-tasks/${seg(taskId)}/complete`, { recommendedMinor, notes }),
     ledger: (query?: LedgerQuery) => request('GET', `/admin/ledger${toQuery(query)}`),
+    contributionSummary: () => request('GET', '/admin/contributions/summary'),
     donations: (filter) => request('GET', `/admin/donations${toQuery(filter)}`),
     confirmTransfer: (donationId, bankReference, receivedMinor) =>
       post(`/admin/donations/${seg(donationId)}/confirm-transfer`, { bankReference, receivedMinor }),

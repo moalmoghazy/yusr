@@ -33,6 +33,8 @@ import {
   computeDonationBreakdown,
   convertMinor,
   formatReceiptNumber,
+  formatContributionNumber,
+  CONTRIBUTION_CURRENCY,
   generateYusrCode,
   partnerLogoProblem,
   isPubliclyVisible,
@@ -97,12 +99,16 @@ import {
   type UploadTicket,
   type VerificationTask,
   type VolunteerRow,
+  type Contribution,
+  type CreateContributionResponse,
+  type ContributionSummary,
 } from '@yusr/core';
 import { canSeeSentMessages, maskRecipient, type ContactChannel, type SentMessage } from '@yusr/core';
 import type {
   CreatePartnerInput,
   EditCaseInput,
   PartnerApplicationInput,
+  CreateContributionInput,
   PartnerProfileInput,
   StoryPhotoInput,
   CaseStoryInput,
@@ -220,6 +226,8 @@ export interface MockBackend {
 interface State {
   cases: Map<string, AdminCase>;
   donations: DonationRecord[];
+  /** «ساهم معنا في يُسر»: contributions to the company, apart from donations and the ledger. */
+  contributions: Contribution[];
   ledger: LedgerLine[];
   payouts: Payout[];
   refunds: Refund[];
@@ -305,6 +313,7 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
   const state: State = {
     cases: new Map(),
     donations: [],
+    contributions: [],
     ledger: [],
     payouts: [],
     refunds: [],
@@ -1709,6 +1718,10 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
         ensure('finance:read');
         return read.ledger(query);
       },
+      contributionSummary: () => {
+        ensure('finance:read');
+        return contributionSummary();
+      },
       donations: (filter?: { status?: AdminDonation['status'] }) => {
         ensure('finance:read');
         return read.donations(filter);
@@ -2317,6 +2330,7 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
       updateChecklist: wrap(sync.updateChecklist),
       completeVerification: wrap(sync.completeVerification),
       ledger: wrap(sync.ledger),
+      contributionSummary: wrap(sync.contributionSummary),
       donations: wrap(sync.donations),
       confirmTransfer: wrap(sync.confirmTransfer),
       refunds: wrap(sync.refunds),
@@ -2577,6 +2591,35 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
 
   // ---------------------------------------------------------------- async public client
 
+  /** Demo contributions are paid on the spot: no checkout, a YSC-… receipt straight away. */
+  const createContribution = (input: CreateContributionInput): CreateContributionResponse => {
+    const at = iso(clock());
+    const contribution: Contribution = {
+      id: `contribution-${state.contributions.length + 1}`,
+      receiptNumber: formatContributionNumber(new Date(clock()).getUTCFullYear(), state.contributions.length + 1),
+      amountMinor: input.amountMinor,
+      currency: CONTRIBUTION_CURRENCY,
+      method: input.method,
+      status: 'succeeded',
+      createdAt: at,
+      succeededAt: at,
+    };
+    state.contributions.unshift(contribution);
+    return { contribution, action: { type: 'none' }, token: 'demo' };
+  };
+  const contributionSummary = (): ContributionSummary => {
+    const since = clock() - 30 * 86_400_000;
+    const paid = state.contributions.filter((item) => item.status === 'succeeded');
+    const recent = paid.filter((item) => Date.parse(item.succeededAt ?? item.createdAt) >= since);
+    const sum = (items: Contribution[]) => items.reduce((total, item) => total + item.amountMinor, 0);
+    return {
+      currency: CONTRIBUTION_CURRENCY,
+      count: paid.length,
+      amountMinor: sum(paid),
+      last30Days: { count: recent.length, amountMinor: sum(recent) },
+    };
+  };
+
   const client: YusrClient = {
     stats: async () => read.stats(),
     listCases: async (filters) => read.cases(filters),
@@ -2586,6 +2629,12 @@ export function createMockBackend(options: MockBackendOptions = {}): MockBackend
     successStories: async (limit) => successStories(limit),
     createDonation: async (request) => createDonation(request, { userId: ME, displayName: CURRENT_DONOR.name, region: CURRENT_DONOR.region }),
     getDonation: async (id) => mustDonation(id),
+    createContribution: async (request) => createContribution(request),
+    getContribution: async (id) => {
+      const found = state.contributions.find((item) => item.id === id);
+      if (!found) throw new DomainError('NOT_FOUND', 'Contribution not found');
+      return found;
+    },
     myDonations: async () => read.myDonations(),
     myNotifications: async () => read.myNotifications(),
     presignUpload: async (input) => presignUpload(input),
